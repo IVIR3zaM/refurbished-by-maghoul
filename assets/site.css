@@ -249,7 +249,7 @@ html.i18n-pending [data-i18n] { visibility: hidden; }
 /* Print-size certificate. verify.js adds html.as-print on beforeprint, measures the
    certificate at the A4 content width (188 mm ≈ 710 CSS px) and scales it down only
    if it would not fit on one page. The class stays on while printing. */
-html.as-print .cert { width: 710px; max-width: none; }
+html.as-print .cert { width: 710px; max-width: none; margin: 0 auto; }
 html.as-print .cert { box-shadow: none; padding: 0; border-radius: 0; background: #fff; }
 html.as-print .cert-frame { padding: 7mm 9mm 5mm; }
 html.as-print .cert-title { padding: 4mm 0 3mm; }

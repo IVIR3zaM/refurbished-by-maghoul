@@ -147,22 +147,50 @@ function renderCertificate(vc, id) {
   document.title = t('docTitle', { id });
 }
 
-// Keep the printed certificate on one A4 page (A4 minus 11 mm margins ≈ 1039 CSS
-// px tall). html.as-print switches the certificate to its print styles at print
-// width so it can be measured before the browser lays out the printed page.
-const PRINT_HEIGHT_PX = 1030;
+// Keep the printed certificate on one A4 page (A4 minus 11 mm margins ≈ 710 ×
+// 1039 CSS px). html.as-print switches the certificate to its print styles. A long
+// certificate is laid out wider (710 / z) and then zoomed by z, so it shrinks to
+// fit the page height while still filling the full width: zooming alone would
+// leave it narrower than the page with a wide empty margin on the right.
+const PRINT_WIDTH_PX = 710;
+// Measured on screen just before printing; the printed layout runs a little
+// taller (font hinting, line breaks), so leave ~3 % slack.
+const PRINT_HEIGHT_PX = 1000;
+const MIN_ZOOM = 0.6;
+
+function fitForPrint(cert) {
+  cert.style.zoom = '';
+  cert.style.width = '';
+  const heightAt = (z) => {
+    cert.style.width = `${PRINT_WIDTH_PX / z}px`;
+    return cert.getBoundingClientRect().height * z;
+  };
+  let z = 1;
+  if (heightAt(1) > PRINT_HEIGHT_PX) {
+    // Rendered height grows with z (narrower layout, less shrinking): bisect for
+    // the largest zoom that still fits.
+    let lo = MIN_ZOOM;
+    let hi = 1;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (heightAt(mid) <= PRINT_HEIGHT_PX) lo = mid; else hi = mid;
+    }
+    z = lo;
+  }
+  cert.style.width = z < 1 ? `${PRINT_WIDTH_PX / z}px` : '';
+  cert.style.zoom = z < 1 ? String(z) : '';
+  return z;
+}
+
 window.addEventListener('beforeprint', () => {
   const cert = document.getElementById('certificate');
   document.documentElement.classList.add('as-print');
-  if (!cert || cert.hidden) return;
-  cert.style.zoom = '';
-  const height = cert.getBoundingClientRect().height;
-  if (height > PRINT_HEIGHT_PX) cert.style.zoom = String(Math.max(0.6, PRINT_HEIGHT_PX / height));
+  if (cert && !cert.hidden) fitForPrint(cert);
 });
 window.addEventListener('afterprint', () => {
   document.documentElement.classList.remove('as-print');
   const cert = document.getElementById('certificate');
-  if (cert) cert.style.zoom = '';
+  if (cert) { cert.style.zoom = ''; cert.style.width = ''; }
 });
 
 // "/" on the site, "/r/" in the studio, "/<repo>/" on a mirror.
