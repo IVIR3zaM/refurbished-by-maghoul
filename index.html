@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" class="i18n-pending">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090f">
+  <meta name="description" content="Refurbished by Maghoul — individually restored DualSense controllers, each with a digitally signed certificate of refurbishment you can verify.">
+  <meta property="og:title" content="Refurbished by Maghoul — every controller, accounted for">
+  <meta property="og:description" content="Verify the signed certificate that came with your refurbished controller.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://refurbished.maghoul.com/">
+  <link rel="canonical" href="https://refurbished.maghoul.com/">
+  <title>Refurbished by Maghoul — every controller, accounted for</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="assets/home.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./" aria-label="Refurbished by Maghoul home" data-i18n-attr="aria-label:homeLabel">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 25V7l12 13L28 7v18" stroke="#bc9dff" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 25v-5m12 5v-5" stroke="#98e9cc" stroke-width="1.6"/></svg>
+        <span class="brand-name"><strong>REFURBISHED BY MAGHOUL</strong><span data-i18n="brandSubHome">Certified refurbishment</span></span>
+      </a>
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:langLabel"><button type="button" data-lang="de" lang="de">DE</button><button type="button" data-lang="en" lang="en">EN</button></div>
+        <a class="nav-link" href="https://maghoul.com/">maghoul.com <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <p class="mirror-note" data-slot="mirrorNote" data-i18n="mirrorNote" hidden></p>
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">Restored by hand · tested · signed</span></p>
+        <h1 id="title"><span class="h1a" data-i18n="heroA">Every controller,</span><span data-i18n="heroB">accounted for.</span></h1>
+        <p class="lede" data-i18n="lede">Each controller we restore leaves the workshop with a digitally signed certificate: what was done, how it tested at final inspection, and the serial number it belongs to. Enter the number printed under the QR code to verify yours.</p>
+        <form class="lookup" id="lookup" novalidate autocomplete="off">
+          <label for="cert" data-i18n="certLabel">Certificate number</label>
+          <input id="cert" name="cert" inputmode="text" spellcheck="false" maxlength="20" placeholder="RBM-XXXX-XXXX" aria-describedby="lookup-note">
+          <button class="btn" type="submit" data-i18n="verifyBtn">Verify</button>
+        </form>
+        <p class="form-note" id="lookup-note" role="status"></p>
+        <div class="drop" id="drop">
+          <div>
+            <strong data-i18n="dropTitle">Saved a copy of your certificate?</strong>
+            <span data-i18n="dropText">Drop the PDF here, or choose it, to check it. The file is checked in your browser and never uploaded.</span>
+          </div>
+          <label class="btn btn-ghost drop-btn"><span data-i18n="dropBtn">Choose file</span><input type="file" id="drop-file" accept="application/pdf,.pdf,application/json,.json"></label>
+          <p class="form-note" id="drop-note" role="status"></p>
+        </div>
+      </div>
+      <svg class="seal-art" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="80" y1="60" x2="330" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#bc9dff"/><stop offset=".55" stop-color="#7857c0"/><stop offset="1" stop-color="#98e9cc"/></linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="186" stroke="#bc9dff" stroke-opacity=".12"/>
+        <circle cx="200" cy="200" r="170" stroke="url(#g)" stroke-opacity=".75" stroke-width="10" stroke-dasharray="1.2 7.7"/>
+        <circle cx="200" cy="200" r="150" stroke="#ffffff" stroke-opacity=".08"/>
+        <circle cx="200" cy="200" r="118" stroke="url(#g)" stroke-opacity=".5"/>
+        <path d="M200 14v26M200 360v26M14 200h26M360 200h26" stroke="#a49dbb" stroke-opacity=".5"/>
+        <path d="M134 250V150l66 72 66-72v100" stroke="#bc9dff" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M167 250v-28m66 28v-28" stroke="#98e9cc" stroke-width="5"/>
+        <circle cx="320" cy="122" r="4" fill="#98e9cc"/>
+      </svg>
+    </section>
+
+    <section class="steps" aria-label="How verification works">
+      <div>
+        <span class="step-no" data-i18n="step1k">01 · SIGNED AT THE BENCH</span>
+        <h2 data-i18n="step1h">Tested, then signed</h2>
+        <p data-i18n="step1p">After the final inspection, the results read from the controller and our record of the work are signed with our private key as a W3C Verifiable Credential.</p>
+      </div>
+      <div>
+        <span class="step-no" data-i18n="step2k">02 · ANCHORED TO THIS DOMAIN</span>
+        <h2 data-i18n="step2h">An identity you can check</h2>
+        <p><span data-i18n="step2a">Our public key lives in a tamper-evident</span> <span class="mono">did:webvh</span> <span data-i18n="step2b">identity log on refurbished.maghoul.com. Every version of it is hash-chained and signed.</span></p>
+      </div>
+      <div>
+        <span class="step-no" data-i18n="step3k">03 · VERIFIED IN YOUR BROWSER</span>
+        <h2 data-i18n="step3h">Nothing taken on trust</h2>
+        <p data-i18n="step3p">Your browser checks the signature itself. If a single character of a certificate has been changed, or someone else signed it, verification fails.</p>
+      </div>
+    </section>
+
+    <section class="identity" aria-labelledby="issuer-title">
+      <h2 id="issuer-title" data-i18n="issuerTitle">Issuer identity</h2>
+      <div>
+        <p class="did" id="issuer-did">Loading…</p>
+        <p id="issuer-status">Checking the identity log…</p>
+        <p><a href=".well-known/did.jsonl" data-i18n="viewLog">View the identity log</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span data-i18n="footLeft">Refurbished by Maghoul · individually restored DualSense controllers</span>
+      <span data-i18n="footHome">Independent workshop, not affiliated with Sony Interactive Entertainment. No tracking, no cookies.</span>
+    </div>
+  </footer>
+</body>
+</html>

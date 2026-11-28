@@ -1,0 +1,197 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2"
+  ],
+  "id": "https://refurbished.maghoul.com/c/RBM-6YD4-WJG1",
+  "type": [
+    "VerifiableCredential",
+    "RefurbishmentCertificate"
+  ],
+  "name": "Certificate of Refurbishment",
+  "description": "Issued by Refurbished by Maghoul after post-refurbishment testing. Not affiliated with Sony Interactive Entertainment.",
+  "issuer": {
+    "id": "did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com",
+    "name": "Refurbished by Maghoul",
+    "url": "https://refurbished.maghoul.com/"
+  },
+  "validFrom": "2026-11-28T14:48:52Z",
+  "credentialSubject": {
+    "type": "RefurbishedGameController",
+    "certificateNumber": "RBM-6YD4-WJG1",
+    "unitId": "DS-9001",
+    "product": {
+      "manufacturer": "Sony",
+      "name": "DualSense Wireless Controller",
+      "modelNumber": "CFI-ZCT1W",
+      "colour": "White",
+      "boardRevision": "BDM-030",
+      "firmware": "simulated"
+    },
+    "identifiers": {
+      "electronicSerial": "SIMULATED00000001",
+      "housingStatus": "original",
+      "housingSerial": "SIMULATED00000001"
+    },
+    "refurbishment": {
+      "completed": "2026-11-28",
+      "summary": "Demonstration certificate: this shows how a Refurbished by Maghoul controller is documented after its final inspection. The test data below is simulated.",
+      "work": [
+        "Both thumbsticks replaced",
+        "Sticks calibrated and verified",
+        "Full clean inside and out",
+        "Thumbsticks: K-Silver JS13 Pro+ TMR (both)"
+      ],
+      "grade": "Very Good",
+      "battery": "Battery capacity measured at 1,556 mAh in a full discharge test (99.7% of the 1,560 mAh rating).",
+      "notes": "Demonstration unit for the certificate system; not a real controller."
+    },
+    "diagnostics": {
+      "mode": "simulated",
+      "tool": {
+        "name": "DualShock Tools (Refurbished by Maghoul fork)",
+        "version": "simulator"
+      },
+      "performed": "2026-11-28T14:47:58.199Z",
+      "summary": {
+        "passed": 9,
+        "failed": 0,
+        "notTested": 1
+      },
+      "results": [
+        {
+          "id": "usb",
+          "name": "USB connector",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "buttons",
+          "name": "Buttons and triggers",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "trackpad",
+          "name": "Touchpad",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "imu",
+          "name": "Motion sensors",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "adaptive",
+          "name": "Adaptive triggers",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "haptic",
+          "name": "Haptic feedback",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "lights",
+          "name": "Lights",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "speaker",
+          "name": "Speaker",
+          "result": "pass",
+          "source": "simulated"
+        },
+        {
+          "id": "headphone",
+          "name": "Headphone jack",
+          "result": "not_tested",
+          "source": "simulated"
+        },
+        {
+          "id": "microphone",
+          "name": "Microphone",
+          "result": "pass",
+          "source": "simulated"
+        }
+      ],
+      "measurements": [
+        {
+          "id": "left-circularity",
+          "name": "Left stick circularity error",
+          "value": 2.9,
+          "unit": "%",
+          "source": "simulated"
+        },
+        {
+          "id": "left-centre",
+          "name": "Left stick centre offset at rest",
+          "value": 0.4,
+          "unit": "%",
+          "source": "simulated"
+        },
+        {
+          "id": "right-circularity",
+          "name": "Right stick circularity error",
+          "value": 3.4,
+          "unit": "%",
+          "source": "simulated"
+        },
+        {
+          "id": "right-centre",
+          "name": "Right stick centre offset at rest",
+          "value": 0.8,
+          "unit": "%",
+          "source": "simulated"
+        }
+      ]
+    },
+    "manualChecks": [
+      {
+        "id": "bluetooth",
+        "name": "Bluetooth pairing and wireless play",
+        "result": "pass",
+        "source": "operator"
+      },
+      {
+        "id": "charging",
+        "name": "Charges to full",
+        "result": "pass",
+        "source": "operator"
+      },
+      {
+        "id": "gameplay",
+        "name": "Gameplay check",
+        "result": "pass",
+        "source": "operator"
+      },
+      {
+        "id": "housing",
+        "name": "Housing, screws and cleaning",
+        "result": "pass",
+        "source": "operator"
+      }
+    ],
+    "provenance": {
+      "electronicSerial": "simulated",
+      "boardRevision": "simulated",
+      "colour": "simulated",
+      "firmware": "simulated",
+      "housingSerial": "inventory",
+      "refurbishment": "inventory",
+      "battery": "inventory"
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "eddsa-jcs-2022",
+    "verificationMethod": "did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com#cert-1",
+    "created": "2026-11-28T14:48:52Z",
+    "proofPurpose": "assertionMethod",
+    "proofValue": "z4khnQnmiPfc1RcUUqE4myBpepqvQx6KBdVATbUnxSWaNYdzhtuCPnvTX6QGeWLHWyq1F5YyJR8muqyh9oRCRjAbY"
+  }
+}

@@ -1,0 +1,370 @@
+// Refurbished by Maghoul — trust library shared by the public verifier (browser)
+// and the private issuing studio (Node). No dependencies: WebCrypto only.
+//
+// Standards used:
+//   - did:webvh v1.0 (https://identity.foundation/didwebvh/v1.0/) for the issuer DID
+//   - W3C Verifiable Credentials Data Model 2.0
+//   - W3C Data Integrity, cryptosuite eddsa-jcs-2022 (Ed25519 + RFC 8785 JCS)
+//
+// Deliberately unsupported (rejected rather than half-implemented): did:webvh
+// witnesses, key pre-rotation and portable DIDs. The issuer DID uses none of them.
+
+const subtle = globalThis.crypto.subtle;
+const utf8 = new TextEncoder();
+
+// ------------------------------------------------------------ encodings
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const B58_INDEX = new Map([...B58].map((c, i) => [c, i]));
+
+export const base58btc = {
+  encode(bytes) {
+    const digits = [0];
+    for (const byte of bytes) {
+      let carry = byte;
+      for (let i = 0; i < digits.length; i++) {
+        carry += digits[i] << 8;
+        digits[i] = carry % 58;
+        carry = (carry / 58) | 0;
+      }
+      while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+    }
+    let out = '';
+    for (const byte of bytes) { if (byte !== 0) break; out += '1'; }
+    if (bytes.length && !bytes.every((b) => b === 0)) {
+      for (let i = digits.length - 1; i >= 0; i--) out += B58[digits[i]];
+    }
+    return out;
+  },
+  decode(text) {
+    if (typeof text !== 'string' || text.length > 4096) throw new Error('invalid base58 input');
+    const bytes = [0];
+    for (const char of text) {
+      const value = B58_INDEX.get(char);
+      if (value === undefined) throw new Error('invalid base58 character');
+      let carry = value;
+      for (let i = 0; i < bytes.length; i++) {
+        carry += bytes[i] * 58;
+        bytes[i] = carry & 0xff;
+        carry >>= 8;
+      }
+      while (carry > 0) { bytes.push(carry & 0xff); carry >>= 8; }
+    }
+    let zeros = 0;
+    while (zeros < text.length && text[zeros] === '1') zeros++;
+    const body = text.length === zeros ? [] : bytes.reverse();
+    const start = body.findIndex((b) => b !== 0);
+    return new Uint8Array([...new Array(zeros).fill(0), ...(start < 0 ? [] : body.slice(start))]);
+  },
+};
+
+function concat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let offset = 0;
+  for (const p of parts) { out.set(p, offset); offset += p.length; }
+  return out;
+}
+
+function hexToBytes(hex) {
+  if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error('seed must be 32 bytes of hex');
+  return new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)));
+}
+
+function base64urlToBytes(text) {
+  const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+// RFC 8785 JSON Canonicalization Scheme. ECMAScript number and string
+// serialization already match the RFC; only object key order needs care
+// (default sort compares UTF-16 code units, as the RFC requires).
+export function canonicalize(value) {
+  if (value === null || typeof value === 'boolean') return JSON.stringify(value);
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) throw new Error('JCS: numbers must be finite');
+    return JSON.stringify(value);
+  }
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((v) => canonicalize(v ?? null)).join(',')}]`;
+  if (typeof value === 'object') {
+    const keys = Object.keys(value).filter((k) => value[k] !== undefined).sort();
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalize(value[k])}`).join(',')}}`;
+  }
+  throw new Error(`JCS: unsupported type ${typeof value}`);
+}
+
+export async function sha256(bytes) {
+  return new Uint8Array(await subtle.digest('SHA-256', bytes));
+}
+
+// base58btc(multihash(sha256(JCS(value)))) — the did:webvh SCID / entryHash form.
+async function hashJcs(value) {
+  const digest = await sha256(utf8.encode(canonicalize(value)));
+  return base58btc.encode(concat(new Uint8Array([0x12, 0x20]), digest));
+}
+
+// ------------------------------------------------------------ keys
+const ED25519_MULTICODEC = new Uint8Array([0xed, 0x01]);
+const PKCS8_ED25519_PREFIX = new Uint8Array([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
+
+export function publicKeyToMultikey(publicKey) {
+  if (publicKey.length !== 32) throw new Error('Ed25519 public keys are 32 bytes');
+  return 'z' + base58btc.encode(concat(ED25519_MULTICODEC, publicKey));
+}
+
+export function multikeyToPublicKey(multikey) {
+  if (typeof multikey !== 'string' || !multikey.startsWith('z')) throw new Error('multikey must be base58btc');
+  const bytes = base58btc.decode(multikey.slice(1));
+  if (bytes.length !== 34 || bytes[0] !== 0xed || bytes[1] !== 0x01) throw new Error('multikey is not an Ed25519 public key');
+  return bytes.slice(2);
+}
+
+// Imports a 32-byte Ed25519 seed (hex or bytes). The studio keeps the seed in
+// the macOS Keychain; the returned signer never exposes it.
+export async function ed25519FromSeed(seed) {
+  const raw = typeof seed === 'string' ? hexToBytes(seed) : seed;
+  if (!(raw instanceof Uint8Array) || raw.length !== 32) throw new Error('seed must be 32 bytes');
+  const key = await subtle.importKey('pkcs8', concat(PKCS8_ED25519_PREFIX, raw), { name: 'Ed25519' }, true, ['sign']);
+  const jwk = await subtle.exportKey('jwk', key);
+  const publicKey = base64urlToBytes(jwk.x);
+  return {
+    publicKey,
+    sign: async (bytes) => new Uint8Array(await subtle.sign({ name: 'Ed25519' }, key, bytes)),
+  };
+}
+
+// ------------------------------------------------------------ Data Integrity (eddsa-jcs-2022)
+async function proofHash(document, proofConfig) {
+  const config = { ...proofConfig };
+  if (document['@context'] !== undefined) config['@context'] = document['@context'];
+  return concat(await sha256(utf8.encode(canonicalize(config))), await sha256(utf8.encode(canonicalize(document))));
+}
+
+export async function createProof(document, { verificationMethod, created, sign, proofPurpose = 'assertionMethod' }) {
+  const config = { type: 'DataIntegrityProof', cryptosuite: 'eddsa-jcs-2022', verificationMethod, created, proofPurpose };
+  const signature = await sign(await proofHash(document, config));
+  return { ...config, proofValue: 'z' + base58btc.encode(signature) };
+}
+
+// `document` is the secured document without its `proof` property.
+export async function verifyProof(document, proof, publicKey) {
+  try {
+    if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== 'eddsa-jcs-2022') return false;
+    if (typeof proof.proofValue !== 'string' || !proof.proofValue.startsWith('z')) return false;
+    const signature = base58btc.decode(proof.proofValue.slice(1));
+    if (signature.length !== 64) return false;
+    const { proofValue, ...config } = proof;
+    if (config['@context'] !== undefined && canonicalize(config['@context']) !== canonicalize(document['@context'])) return false;
+    delete config['@context'];
+    const key = await subtle.importKey('raw', publicKey, { name: 'Ed25519' }, false, ['verify']);
+    return await subtle.verify({ name: 'Ed25519' }, key, signature, await proofHash(document, config));
+  } catch {
+    return false;
+  }
+}
+
+// ------------------------------------------------------------ did:webvh
+export class ResolutionError extends Error {
+  constructor(code, detail) {
+    super(`${code}: ${detail}`);
+    this.code = code;
+  }
+}
+
+const METHOD = 'did:webvh:1.0';
+const DOMAIN_RE = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)+(?::\d{1,5})?$/;
+const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
+
+function parseDid(did) {
+  if (typeof did !== 'string' || did.length > 512 || !did.startsWith('did:webvh:')) {
+    throw new ResolutionError('invalidDid', 'not a did:webvh DID');
+  }
+  const [scid, host, ...path] = did.slice('did:webvh:'.length).split(':');
+  const domain = (host || '').replace(/%3A/i, ':');
+  if (!scid || !DOMAIN_RE.test(domain) || path.some((s) => !/^[A-Za-z0-9._~-]+$/.test(s))) {
+    throw new ResolutionError('invalidDid', 'malformed DID');
+  }
+  return { scid, domain, path };
+}
+
+export function didWebvhLogUrl(did) {
+  const { domain, path } = parseDid(did);
+  return path.length ? `https://${domain}/${path.join('/')}/did.jsonl` : `https://${domain}/.well-known/did.jsonl`;
+}
+
+export async function entryHash(entry) {
+  const { proof, ...rest } = entry;
+  return hashJcs(rest);
+}
+
+function withoutProof(entry) {
+  const { proof, ...rest } = entry;
+  return rest;
+}
+
+export async function createDidWebvh({ domain, path = [], updateKeys, sign, versionTime, state }) {
+  if (!DOMAIN_RE.test(domain)) throw new Error('invalid domain');
+  if (!Array.isArray(updateKeys) || updateKeys.length === 0) throw new Error('updateKeys required');
+  const preliminary = {
+    versionId: '{SCID}',
+    versionTime,
+    parameters: {
+      method: METHOD, scid: '{SCID}', updateKeys, portable: false,
+      nextKeyHashes: [], watchers: [], witness: {}, deactivated: false,
+    },
+    state,
+  };
+  const scid = await hashJcs(preliminary);
+  const entry = JSON.parse(JSON.stringify(preliminary).replaceAll('{SCID}', scid));
+  entry.versionId = `1-${await entryHash(entry)}`; // entry.versionId was set to the SCID by the replacement
+  const signer = updateKeys[0];
+  entry.proof = [await createProof(entry, { verificationMethod: `did:key:${signer}#${signer}`, created: versionTime, sign })];
+  const did = ['did:webvh', scid, domain.replace(':', '%3A'), ...path].join(':');
+  if (entry.state.id !== did) throw new Error('state.id must be the DID with the {SCID} placeholder');
+  return { did, scid, log: JSON.stringify(entry) + '\n' };
+}
+
+function normalizeParameters(p) {
+  const out = {};
+  for (const [k, v] of Object.entries(p || {})) {
+    if (v === null) out[k] = ['witness'].includes(k) ? {} : ['ttl'].includes(k) ? undefined : [];
+    else out[k] = v;
+  }
+  return out;
+}
+
+function assertSupported(p) {
+  if (p.method !== undefined && p.method !== METHOD) throw new ResolutionError('invalidDid', `unsupported method version ${p.method}`);
+  if (p.witness && Array.isArray(p.witness.witnesses) && p.witness.witnesses.length) throw new ResolutionError('invalidDid', 'unsupported: witnesses');
+  if (Array.isArray(p.nextKeyHashes) && p.nextKeyHashes.length) throw new ResolutionError('invalidDid', 'unsupported: key pre-rotation');
+  if (p.portable === true) throw new ResolutionError('invalidDid', 'unsupported: portable DIDs');
+}
+
+// did:webvh defines #files and #whois services unless the DID document overrides them.
+function withImplicitServices(did, { domain, path }, state) {
+  const base = `https://${domain}${path.length ? `/${path.join('/')}` : ''}`;
+  const services = Array.isArray(state.service) ? [...state.service] : [];
+  const has = (fragment) => services.some((s) => s?.id === fragment || s?.id === `${did}${fragment}`);
+  if (!has('#files')) services.push({ id: '#files', type: 'relativeRef', serviceEndpoint: base });
+  if (!has('#whois')) {
+    services.push({ '@context': 'https://identity.foundation/linked-vp/contexts/v1', id: '#whois', type: 'LinkedVerifiablePresentation', serviceEndpoint: `${base}/whois.vp` });
+  }
+  return { ...state, service: services };
+}
+
+export async function resolveDidWebvh(did, logText, { now = new Date() } = {}) {
+  const requested = parseDid(did);
+  if (typeof logText !== 'string' || logText.length > 1_000_000) throw new ResolutionError('invalidDid', 'log too large');
+  const lines = logText.split('\n').filter((l) => l.trim());
+  if (!lines.length) throw new ResolutionError('notFound', 'empty DID log');
+
+  let params = {};
+  let prevVersionId = null;
+  let prevTime = null;
+  let created = null;
+  let last = null;
+  for (let i = 0; i < lines.length; i++) {
+    let entry;
+    try { entry = JSON.parse(lines[i]); } catch { throw new ResolutionError('invalidDid', `entry ${i + 1} is not JSON`); }
+    const { versionId, versionTime, parameters, state } = entry;
+    if (typeof versionId !== 'string' || typeof versionTime !== 'string' || typeof parameters !== 'object' || parameters === null || typeof state !== 'object' || state === null) {
+      throw new ResolutionError('invalidDid', `entry ${i + 1} is malformed`);
+    }
+    const p = normalizeParameters(parameters);
+    if (i === 0) {
+      if (p.method !== METHOD) throw new ResolutionError('invalidDid', 'first entry must declare did:webvh:1.0');
+      if (typeof p.scid !== 'string') throw new ResolutionError('invalidDid', 'missing scid');
+      if (requested.scid !== p.scid) throw new ResolutionError('invalidDid', 'DID SCID does not match the log');
+      if (!Array.isArray(p.updateKeys) || !p.updateKeys.length) throw new ResolutionError('invalidDid', 'missing updateKeys');
+    } else if (p.scid !== undefined && p.scid !== params.scid) {
+      throw new ResolutionError('invalidDid', 'scid cannot change');
+    }
+    assertSupported(p);
+    const authorizedKeys = i === 0 ? p.updateKeys : params.updateKeys;
+    params = { ...params, ...p };
+
+    if (state.id !== did) throw new ResolutionError('invalidDid', `entry ${i + 1} is for another DID`);
+
+    const dash = versionId.indexOf('-');
+    if (versionId.slice(0, dash) !== String(i + 1)) throw new ResolutionError('invalidDid', `entry ${i + 1} has a wrong version number`);
+    const expectedHash = await entryHash({ ...withoutProof(entry), versionId: i === 0 ? params.scid : prevVersionId });
+    if (versionId.slice(dash + 1) !== expectedHash) throw new ResolutionError('invalidDid', `entry ${i + 1} entryHash mismatch`);
+
+    if (i === 0) {
+      const text = JSON.stringify({ ...withoutProof(entry), versionId: '{SCID}' }).replaceAll(params.scid, '{SCID}');
+      if (await hashJcs(JSON.parse(text)) !== params.scid) throw new ResolutionError('invalidDid', 'SCID does not match the genesis entry');
+    }
+
+    if (!TIME_RE.test(versionTime)) throw new ResolutionError('invalidDid', `entry ${i + 1} versionTime is not UTC ISO 8601`);
+    const time = new Date(versionTime);
+    if (Number.isNaN(time.getTime())) throw new ResolutionError('invalidDid', `entry ${i + 1} versionTime is invalid`);
+    if (prevTime && time <= prevTime) throw new ResolutionError('invalidDid', `entry ${i + 1} versionTime must increase`);
+    if (time > now) throw new ResolutionError('invalidDid', `entry ${i + 1} versionTime is in the future`);
+
+    const proofs = Array.isArray(entry.proof) ? entry.proof : entry.proof ? [entry.proof] : [];
+    if (!proofs.length) throw new ResolutionError('invalidProof', `entry ${i + 1} has no proof`);
+    for (const proof of proofs) {
+      if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== 'eddsa-jcs-2022' || proof.proofPurpose !== 'assertionMethod') {
+        throw new ResolutionError('invalidProof', `entry ${i + 1} proof has the wrong type, suite or purpose`);
+      }
+      const match = /^did:key:(z[1-9A-HJ-NP-Za-km-z]+)#(z[1-9A-HJ-NP-Za-km-z]+)$/.exec(proof.verificationMethod || '');
+      if (!match || match[1] !== match[2]) throw new ResolutionError('invalidProof', `entry ${i + 1} proof key is malformed`);
+      if (!authorizedKeys.includes(match[1])) throw new ResolutionError('invalidProof', `entry ${i + 1} is signed by a key that is not authorized`);
+      if (!await verifyProof(withoutProof(entry), proof, multikeyToPublicKey(match[1]))) {
+        throw new ResolutionError('invalidProof', `entry ${i + 1} signature is invalid`);
+      }
+    }
+
+    created ??= versionTime;
+    prevVersionId = versionId;
+    prevTime = time;
+    last = entry;
+  }
+
+  const deactivated = params.deactivated === true;
+  return {
+    didDocument: deactivated ? null : withImplicitServices(did, requested, last.state),
+    metadata: {
+      versionId: last.versionId, versionTime: last.versionTime, created, updated: last.versionTime,
+      scid: params.scid, portable: false, deactivated, updateKeys: params.updateKeys,
+    },
+  };
+}
+
+// ------------------------------------------------------------ Verifiable Credentials
+export async function issueCredential(credential, { verificationMethod, created, sign }) {
+  const { proof, ...unsecured } = credential;
+  return { ...unsecured, proof: await createProof(unsecured, { verificationMethod, created, sign }) };
+}
+
+// resolveDid(did) must return the issuer's current DID document (or null).
+export async function verifyCredential(vc, { resolveDid, now = new Date() }) {
+  const fail = (reason) => ({ verified: false, reason });
+  try {
+    if (!vc || typeof vc !== 'object' || Array.isArray(vc)) return fail('not a credential');
+    const { proof, ...unsecured } = vc;
+    if (!Array.isArray(vc['@context']) || vc['@context'][0] !== 'https://www.w3.org/ns/credentials/v2') return fail('not a VC 2.0 credential');
+    if (!Array.isArray(vc.type) || !vc.type.includes('VerifiableCredential')) return fail('not a verifiable credential');
+    if (!proof || Array.isArray(proof) || typeof proof !== 'object') return fail('exactly one proof is required');
+    const issuer = typeof vc.issuer === 'string' ? vc.issuer : vc.issuer?.id;
+    if (typeof issuer !== 'string' || !issuer.startsWith('did:webvh:')) return fail('issuer must be a did:webvh DID');
+    if (typeof proof.verificationMethod !== 'string' || !proof.verificationMethod.startsWith(`${issuer}#`)) {
+      return fail('the signing key does not belong to the issuer');
+    }
+    if (proof.proofPurpose !== 'assertionMethod') return fail('proof purpose must be assertionMethod');
+    const didDocument = await resolveDid(issuer);
+    if (!didDocument) return fail('issuer DID is deactivated or cannot be resolved');
+    const method = (didDocument.verificationMethod || []).find((m) => m.id === proof.verificationMethod);
+    if (!method || method.type !== 'Multikey') return fail('signing key is not in the issuer DID document');
+    const assertion = (didDocument.assertionMethod || []).some((a) => (typeof a === 'string' ? a : a?.id) === method.id);
+    if (!assertion) return fail('signing key is not authorized to issue credentials');
+    if (!await verifyProof(unsecured, proof, multikeyToPublicKey(method.publicKeyMultibase))) {
+      return fail('signature does not match the content');
+    }
+    if (vc.validFrom && !(new Date(vc.validFrom) <= now)) return fail('credential is not valid yet');
+    if (vc.validUntil && !(new Date(vc.validUntil) > now)) return fail('credential has expired');
+    return { verified: true, issuer, verificationMethod: method.id, didDocument };
+  } catch (error) {
+    return fail(error instanceof ResolutionError ? `issuer DID failed verification (${error.message})` : 'credential could not be verified');
+  }
+}

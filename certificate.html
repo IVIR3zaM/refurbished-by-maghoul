@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" class="i18n-pending">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090f">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Verify a Refurbished by Maghoul certificate of refurbishment.">
+  <title>Certificate verification · Refurbished by Maghoul</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script type="module" src="assets/verify.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./" data-slot="homeLink" aria-label="Refurbished by Maghoul home" data-i18n-attr="aria-label:homeLabel">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 25V7l12 13L28 7v18" stroke="#bc9dff" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 25v-5m12 5v-5" stroke="#98e9cc" stroke-width="1.6"/></svg>
+        <span class="brand-name"><strong>REFURBISHED BY MAGHOUL</strong><span data-i18n="brandSubVerify">Certificate verification</span></span>
+      </a>
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:langLabel"><button type="button" data-lang="de" lang="de">DE</button><button type="button" data-lang="en" lang="en">EN</button></div>
+        <a class="nav-link" href="./" data-slot="anotherLink"><span data-i18n="verifyAnother">Verify another</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="verify-page">
+    <div class="wrap">
+      <p class="mirror-note" data-slot="mirrorNote" data-i18n="mirrorNote" hidden></p>
+      <section class="verify" id="verify" data-state="checking" aria-live="polite">
+        <svg class="seal" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-opacity=".25"/>
+          <circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1 3.2"/>
+          <path data-slot="sealMark" d="M22 33l7 7 13-15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1 data-slot="title" data-i18n="checkingTitle">Checking certificate…</h1>
+        <p class="reason" data-slot="reason" data-i18n="checkingReason">Verifying the signature against the issuer’s identity log.</p>
+        <dl class="checks" data-slot="checks" hidden></dl>
+        <details class="tech" data-slot="tech" hidden>
+          <summary data-i18n="techSummary">How this was verified</summary>
+          <p><span data-i18n="techA">This page loaded the certificate and the issuer’s</span> <span class="mono">did:webvh</span> <span data-i18n="techB">identity log, checked the log’s hash chain and signatures, then checked the certificate’s Ed25519 signature (W3C Data Integrity, eddsa-jcs-2022) in your browser. Changing any character of the signed content makes this check fail.</span></p>
+          <p><a data-slot="rawLink" href="#" data-i18n="rawLink">Download the signed certificate (JSON)</a> · <a data-slot="logLink" href=".well-known/did.jsonl" data-i18n="logLink">Issuer identity log</a></p>
+        </details>
+      </section>
+
+      <p class="sim-banner" data-slot="simBanner" data-i18n="simBanner" hidden>Demonstration certificate. Its test results were produced by the simulator, not measured on a real controller. It shows how verification works and does not describe a product for sale.</p>
+
+      <p class="lang-note" data-slot="langNote" data-i18n="englishOnly" hidden></p>
+
+      <article class="cert" id="certificate" hidden>
+        <div class="cert-frame">
+          <header class="cert-head">
+            <div class="cert-brand">
+              <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 25V7l12 13L28 7v18" stroke="#5d45b8" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 25v-5m12 5v-5" stroke="#157a5d" stroke-width="1.6"/></svg>
+              <div><strong>REFURBISHED BY MAGHOUL</strong><span data-i18n="brandSubHome">Certified refurbishment</span></div>
+            </div>
+            <div class="cert-no"><span data-i18n="certNo">Certificate no.</span><strong data-slot="number"></strong></div>
+          </header>
+
+          <div class="cert-title">
+            <p class="cert-kicker" data-i18n="certKicker">Certificate of Refurbishment</p>
+            <h2 data-slot="product"></h2>
+            <p class="cert-sub" data-slot="productSub"></p>
+          </div>
+          <p class="cert-stamp" data-slot="stamp" data-i18n="stamp" hidden>Demonstration · simulated test data</p>
+
+          <dl class="cert-ids" data-slot="ids"></dl>
+
+          <div class="cert-cols">
+            <section>
+              <h3 data-i18n="hRefurb">The refurbishment</h3>
+              <p data-slot="summary"></p>
+              <h4 data-group="work" data-i18n="hWork">Work carried out</h4>
+              <ul class="work" data-slot="work" data-group="work"></ul>
+              <h4 data-group="battery" data-i18n="hBattery">Battery</h4>
+              <p data-slot="battery" data-group="battery"></p>
+              <h4 data-group="grade" data-i18n="hGrade">Cosmetic grade</h4>
+              <p data-group="grade"><span class="grade" data-slot="grade"></span></p>
+              <h4 data-group="notes" data-i18n="hNotes">Notes</h4>
+              <p data-slot="notes" data-group="notes"></p>
+              <h4 data-i18n="hBench">Bench checks</h4>
+              <ul class="results" data-slot="bench"></ul>
+              <p class="src" data-i18n="benchSrc">Checked by hand by the technician.</p>
+            </section>
+            <section>
+              <h3 data-i18n="hFinal">Final inspection</h3>
+              <ul class="results" data-slot="results"></ul>
+              <p class="src" data-slot="resultsSrc"></p>
+              <h4 data-group="measurements" data-i18n="hMeasure">Measurements</h4>
+              <ul class="results" data-slot="measurements" data-group="measurements"></ul>
+              <p class="src" data-slot="measureSrc" data-group="measurements"></p>
+            </section>
+          </div>
+
+          <footer class="cert-foot">
+            <svg class="qr" data-slot="qr" role="img" aria-label="QR code linking to this verification page" data-i18n-attr="aria-label:qrLabel"></svg>
+            <div class="qr-cap">
+              <strong data-i18n="qrTitle">Scan to verify authenticity</strong>
+              <span data-i18n="qrText">The signature is checked against the issuer identity published at refurbished.maghoul.com.</span>
+              <span class="mono" data-slot="url"></span>
+              <span class="mirror-line"><span data-i18n="qrMirror">Also verifiable at</span> <span class="mono" data-slot="mirrorUrl"></span></span>
+            </div>
+            <div class="signed">
+              <svg class="seal-mini" viewBox="0 0 64 64" aria-hidden="true">
+                <circle cx="32" cy="32" r="30" fill="none" stroke="#5d45b8" stroke-opacity=".35"/>
+                <circle cx="32" cy="32" r="25" fill="none" stroke="#5d45b8" stroke-width="1.5" stroke-dasharray="1 3.2"/>
+                <path d="M20 41V23l12 13 12-13v18" fill="none" stroke="#5d45b8" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+              <span data-i18n="issued">Issued</span> <strong data-slot="issued"></strong><br>
+              <span data-i18n="signedWith">Digitally signed (Ed25519)</span>
+              <span class="mono" data-slot="did"></span>
+            </div>
+          </footer>
+          <p class="fine" data-i18n="fine">Refurbished by Maghoul is an independent workshop, not affiliated with or endorsed by Sony Interactive Entertainment. “DualSense” and “PlayStation” are trademarks of Sony Interactive Entertainment Inc. Results describe this controller at its final inspection on the date shown.</p>
+        </div>
+      </article>
+
+      <div class="page-actions" data-slot="actions" hidden>
+        <a class="btn btn-ghost" href="./" data-slot="anotherBtn" data-i18n="verifyAnotherCert">Verify another certificate</a>
+        <a class="btn btn-ghost" href="#" data-slot="save" download hidden><span data-i18n="saveBtn">Save a copy (PDF)</span></a>
+        <button class="btn" type="button" data-slot="print" data-i18n="printBtn">Print certificate</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span data-i18n="footLeft">Refurbished by Maghoul · individually restored DualSense controllers</span>
+      <span data-i18n="footVerify">Verification runs in your browser. No tracking, no cookies.</span>
+    </div>
+  </footer>
+</body>
+</html>
