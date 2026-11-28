@@ -3,10 +3,10 @@
 // local studio (/r/c/<id>), on a mirror (certificate.html?id=<id>) and for a file
 // the visitor chose on the landing page (<certificate address>#file).
 import {
-  checkCertificate, checkCredential, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
+  checkCertificate, checkCredential, publicationState, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
   certificatePdfPath, ISSUER_HOST, MIRROR_URL,
-} from './certificate.js';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js';
+} from './certificate.js?v=8b695a6b64';
+import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=1b6cf98c6d';
 
 const $ = (slot) => document.querySelector(`[data-slot="${slot}"]`);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -176,6 +176,7 @@ function render(view) {
   const { result, id, base, fromFile } = view;
   if (view.problem === 'bad_address') return renderStatus('not_found', t('notFoundTitle'), t('badAddress'));
   if (result.status === 'not_found') return renderStatus('not_found', t('notFoundTitle'), t('notPublished', { id }));
+  if (result.status === 'withdrawn') return renderStatus('invalid', t('withdrawnTitle'), t('withdrawnReason', { id }));
   if (result.status !== 'verified') return renderStatus('invalid', t('invalidTitle'), `${reasonText(result)} ${t('invalidTail')}`);
   const sim = result.simulated;
   const checks = [
@@ -206,7 +207,11 @@ async function load() {
     try { text = sessionStorage.getItem(FILE_KEY); } catch { /* storage blocked */ }
     if (!text) return { id: loc.id, base: loc.base, result: { status: 'invalid', code: 'no_file' } };
     try {
-      return { id: loc.id, base: loc.base, fromFile: true, result: await checkCredential(JSON.parse(text), { id: loc.id, base: loc.base }) };
+      const result = await checkCredential(JSON.parse(text), { id: loc.id, base: loc.base });
+      if (result.status === 'verified' && await publicationState(loc.id, { base: loc.base }) === 'withdrawn') {
+        return { id: loc.id, base: loc.base, result: { ...result, status: 'withdrawn' } };
+      }
+      return { id: loc.id, base: loc.base, fromFile: true, result };
     } catch {
       return { id: loc.id, base: loc.base, result: { status: 'invalid', code: 'unreadable' } };
     }

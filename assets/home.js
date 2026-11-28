@@ -1,8 +1,8 @@
 // Landing page: certificate lookup, saved-copy check, and a live check of the
 // issuer identity log. Works on refurbished.maghoul.com and on a mirror.
-import { resolveDidWebvh } from './trust.js';
-import { normalizeCertificateId, extractCertificateFromPdf, ISSUER_HOST, CERT_ID_RE } from './certificate.js';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js';
+import { resolveDidWebvh } from './trust.js?v=f4363b7be7';
+import { normalizeCertificateId, extractCertificateFromPdf, ISSUER_HOST, CERT_ID_RE } from './certificate.js?v=8b695a6b64';
+import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=1b6cf98c6d';
 
 const FILE_KEY = 'rbm-file';
 const MAX_FILE = 8 * 1024 * 1024;

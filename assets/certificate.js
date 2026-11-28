@@ -1,6 +1,6 @@
 // Certificate checks for refurbished.maghoul.com (no DOM; tested in Node).
-import { resolveDidWebvh, verifyCredential } from './trust.js';
-import qrcode from './vendor/qrcode.mjs';
+import { resolveDidWebvh, verifyCredential } from './trust.js?v=f4363b7be7';
+import qrcode from './vendor/qrcode.mjs?v=ea91d7118a';
 
 export const ISSUER_HOST = 'refurbished.maghoul.com';
 export const MIRROR_URL = 'https://ivir3zam.github.io/refurbished-by-maghoul/';
@@ -77,6 +77,19 @@ export async function checkCertificate(id, { base = '/', fetch = globalThis.fetc
     return { status: 'invalid', reason: 'The certificate file could not be read.', code: 'unreadable' };
   }
   return checkCredential(vc, { id, base, fetch, now });
+}
+
+// Whether the issuer still publishes a certificate. A saved copy keeps a valid
+// signature after the issuer withdraws it, so file checks also ask the site:
+// 404 → withdrawn; no answer → unknown (the offline check still stands).
+export async function publicationState(id, { base = '/', fetch = globalThis.fetch } = {}) {
+  try {
+    const res = await fetch(`${base}c/${id}.json`, { method: 'HEAD', cache: 'no-cache' });
+    if (res.ok) return 'published';
+    return res.status === 404 ? 'withdrawn' : 'unknown';
+  } catch {
+    return 'unknown';
+  }
 }
 
 // Verifies a signed certificate, wherever it came from (the site, a mirror, or a
