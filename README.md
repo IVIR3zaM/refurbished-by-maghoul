@@ -12,7 +12,7 @@ bleibt, wenn die Hauptseite nicht erreichbar ist.
 | Path | Content |
 | --- | --- |
 | `index.html`, `certificate.html`, `assets/` | The same verifier pages as the main site (German and English). Verification runs in the browser. |
-| `.well-known/did.jsonl` | The issuer's `did:webvh` identity log (`did:webvh:QmNN7QtkV9STcegzjwGux1ahmpTZiBS3rEc14JY9MriXpM:refurbished.maghoul.com`, signed with post-quantum ML-DSA-44 keys since 1 December 2026). |
+| `.well-known/did.jsonl` | The issuer's `did:webvh` identity log (`did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com`, log signed with an Ed25519 update key; it lists the post-quantum ML-DSA-44 key that signs certificates). |
 | `c/RBM-XXXX-XXXX.json` | Signed certificates (W3C Verifiable Credentials, post-quantum ML-DSA-44 / `mldsa44-jcs-2024`). |
 | `c/RBM-XXXX-XXXX.de.pdf`, `.en.pdf` | Printable copies with the signed certificate embedded as a PDF attachment. |
 
