@@ -418,3 +418,48 @@ export async function verifyCredential(vc, { resolveDid, now = new Date() }) {
     return fail(error instanceof ResolutionError ? `issuer DID failed verification (${error.message})` : 'credential could not be verified');
   }
 }
+
+// ------------------------------------------------------------ Verifiable Presentations (did:webvh /whois)
+// did:webvh 1.0 "whois": <host>/whois.vp is a W3C VC 2.0 presentation signed by the DID that
+// contains at least one credential whose credentialSubject.id is the DID. It is a static,
+// public file with no challenge, so it is signed like the certificates (assertionMethod key,
+// ML-DSA-44) rather than as an interactive authentication.
+export async function issuePresentation(presentation, { verificationMethod, created, sign, cryptosuite = CERTIFICATE_CRYPTOSUITE }) {
+  const { proof, ...unsecured } = presentation;
+  return { ...unsecured, proof: await createProof(unsecured, { verificationMethod, created, sign, cryptosuite }) };
+}
+
+export async function verifyWhoisPresentation(vp, { did, resolveDid, now = new Date() }) {
+  const fail = (reason) => ({ verified: false, reason });
+  try {
+    if (!vp || typeof vp !== 'object' || Array.isArray(vp)) return fail('not a presentation');
+    const { proof, ...unsecured } = vp;
+    if (!Array.isArray(vp['@context']) || vp['@context'][0] !== 'https://www.w3.org/ns/credentials/v2') return fail('not a VC 2.0 presentation');
+    if (!Array.isArray(vp.type) || !vp.type.includes('VerifiablePresentation')) return fail('not a verifiable presentation');
+    const holder = typeof vp.holder === 'string' ? vp.holder : vp.holder?.id;
+    if (holder !== did) return fail('the presentation is not held by this DID');
+    if (!proof || Array.isArray(proof) || typeof proof !== 'object') return fail('exactly one proof is required');
+    if (typeof proof.verificationMethod !== 'string' || !proof.verificationMethod.startsWith(`${did}#`)) return fail('the presentation is not signed by this DID');
+    if (proof.proofPurpose !== 'assertionMethod') return fail('proof purpose must be assertionMethod');
+    const didDocument = await resolveDid(did);
+    if (!didDocument) return fail('DID is deactivated or cannot be resolved');
+    const method = (didDocument.verificationMethod || []).find((m) => m.id === proof.verificationMethod);
+    if (!method || method.type !== 'Multikey') return fail('signing key is not in the DID document');
+    if (!(didDocument.assertionMethod || []).some((a) => (typeof a === 'string' ? a : a?.id) === method.id)) return fail('signing key is not an assertion key');
+    if (proof.cryptosuite !== CERTIFICATE_CRYPTOSUITE || parseMultikey(method.publicKeyMultibase).algorithm !== CERTIFICATE_KEY_ALGORITHM) {
+      return fail('the presentation must carry a post-quantum ML-DSA-44 signature');
+    }
+    if (!await verifyProof(unsecured, proof, multikeyToPublicKey(method.publicKeyMultibase))) return fail('signature does not match the content');
+    const credentials = Array.isArray(vp.verifiableCredential) ? vp.verifiableCredential : vp.verifiableCredential ? [vp.verifiableCredential] : [];
+    if (!credentials.length) return fail('the presentation contains no credential');
+    for (const [i, vc] of credentials.entries()) {
+      const result = await verifyCredential(vc, { resolveDid, now });
+      if (!result.verified) return fail(`credential ${i + 1}: ${result.reason}`);
+    }
+    const subjects = credentials.flatMap((vc) => (Array.isArray(vc.credentialSubject) ? vc.credentialSubject : [vc.credentialSubject]));
+    if (!subjects.some((s) => s?.id === did)) return fail('no credential has the DID as its subject');
+    return { verified: true, holder: did, credentials };
+  } catch (error) {
+    return fail(error instanceof ResolutionError ? `DID failed verification (${error.message})` : 'presentation could not be verified');
+  }
+}

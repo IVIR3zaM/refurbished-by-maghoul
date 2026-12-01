@@ -1,0 +1,78 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2"
+  ],
+  "type": [
+    "VerifiablePresentation"
+  ],
+  "holder": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com",
+  "verifiableCredential": [
+    {
+      "@context": [
+        "https://www.w3.org/ns/credentials/v2"
+      ],
+      "id": "https://refurbished.maghoul.com/whois.vp#issuer-profile",
+      "type": [
+        "VerifiableCredential",
+        "IssuerProfileCredential"
+      ],
+      "name": [
+        {
+          "@value": "Issuer profile",
+          "@language": "en"
+        },
+        {
+          "@value": "Ausstellerprofil",
+          "@language": "de"
+        }
+      ],
+      "issuer": {
+        "id": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com",
+        "name": "Refurbished by Maghoul",
+        "url": "https://refurbished.maghoul.com/"
+      },
+      "validFrom": "2026-12-01T09:28:01Z",
+      "credentialSubject": {
+        "id": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com",
+        "type": "RefurbishmentCertificateIssuer",
+        "name": "Refurbished by Maghoul",
+        "url": "https://refurbished.maghoul.com/",
+        "description": [
+          {
+            "@value": "Individually restored DualSense controllers, each with a digitally signed certificate of refurbishment you can verify. Independent workshop, not affiliated with Sony Interactive Entertainment.",
+            "@language": "en"
+          },
+          {
+            "@value": "Einzeln generalüberholte DualSense-Controller, jeder mit einem digital signierten, prüfbaren Zertifikat der Generalüberholung. Unabhängige Werkstatt, nicht mit Sony Interactive Entertainment verbunden.",
+            "@language": "de"
+          }
+        ],
+        "certificates": "https://refurbished.maghoul.com/c/",
+        "mirror": "https://ivir3zam.github.io/refurbished-by-maghoul/",
+        "certificateCryptosuite": "mldsa44-jcs-2024"
+      },
+      "proof": {
+        "type": "DataIntegrityProof",
+        "cryptosuite": "mldsa44-jcs-2024",
+        "verificationMethod": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com#cert-1",
+        "created": "2026-12-01T09:28:01Z",
+        "proofPurpose": "assertionMethod",
+        "@context": [
+          "https://www.w3.org/ns/credentials/v2"
+        ],
+        "proofValue": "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"
+      }
+    }
+  ],
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "mldsa44-jcs-2024",
+    "verificationMethod": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com#cert-1",
+    "created": "2026-12-01T09:28:01Z",
+    "proofPurpose": "assertionMethod",
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2"
+    ],
+    "proofValue": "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"
+  }
+}

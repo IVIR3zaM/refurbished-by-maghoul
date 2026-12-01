@@ -5,7 +5,7 @@
 import {
   checkCertificate, checkCredential, publicationState, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
   certificatePdfPath, ISSUER_HOST, MIRROR_URL,
-} from './certificate.js?v=4a49c5a440';
+} from './certificate.js?v=697afffae2';
 import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=57a0c50df7';
 
 const $ = (slot) => document.querySelector(`[data-slot="${slot}"]`);
