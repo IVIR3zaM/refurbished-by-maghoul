@@ -1,13 +1,22 @@
 // Refurbished by Maghoul — trust library shared by the public verifier (browser)
-// and the private issuing studio (Node). No dependencies: WebCrypto only.
+// and the private issuing studio (Node). WebCrypto for SHA-256; ML-DSA from the
+// vendored @noble/post-quantum bundle (see vendor/README.md).
 //
 // Standards used:
 //   - did:webvh v1.0 (https://identity.foundation/didwebvh/v1.0/) for the issuer DID
 //   - W3C Verifiable Credentials Data Model 2.0
-//   - W3C Data Integrity, cryptosuite eddsa-jcs-2022 (Ed25519 + RFC 8785 JCS)
+//   - W3C Data Integrity, cryptosuite mldsa44-jcs-2024 (ML-DSA-44, FIPS 204, + RFC 8785 JCS)
+//     from the W3C Quantum-Safe Cryptosuites v0.3 report — post-quantum, still experimental.
+//
+// Post-quantum only (owner decision, 1 Dec 2026): DID-log entries and certificates are
+// signed with ML-DSA-44. did:webvh 1.0 itself names eddsa-jcs-2022 for log entries, so this
+// identity is off-spec there; the DIF reference didwebvh-rs resolves it with its
+// experimental-pqc feature. Ed25519 is not accepted at all, so a signature cannot be
+// downgraded to a quantum-vulnerable algorithm.
 //
 // Deliberately unsupported (rejected rather than half-implemented): did:webvh
 // witnesses, key pre-rotation and portable DIDs. The issuer DID uses none of them.
+import { ml_dsa44 } from './vendor/ml-dsa44.mjs?v=ed5b08e4d4';
 
 const subtle = globalThis.crypto.subtle;
 const utf8 = new TextEncoder();
@@ -36,7 +45,7 @@ export const base58btc = {
     return out;
   },
   decode(text) {
-    if (typeof text !== 'string' || text.length > 4096) throw new Error('invalid base58 input');
+    if (typeof text !== 'string' || text.length > 8192) throw new Error('invalid base58 input');
     const bytes = [0];
     for (const char of text) {
       const value = B58_INDEX.get(char);
@@ -69,12 +78,6 @@ function hexToBytes(hex) {
   return new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)));
 }
 
-function base64urlToBytes(text) {
-  const b64 = text.replace(/-/g, '+').replace(/_/g, '/');
-  const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
-}
-
 // RFC 8785 JSON Canonicalization Scheme. ECMAScript number and string
 // serialization already match the RFC; only object key order needs care
 // (default sort compares UTF-16 code units, as the RFC requires).
@@ -103,45 +106,54 @@ async function hashJcs(value) {
   return base58btc.encode(concat(new Uint8Array([0x12, 0x20]), digest));
 }
 
-// ------------------------------------------------------------ keys
-const ED25519_MULTICODEC = new Uint8Array([0xed, 0x01]);
-const PKCS8_ED25519_PREFIX = new Uint8Array([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
+// ------------------------------------------------------------ keys (ML-DSA-44)
+export const CRYPTOSUITE = 'mldsa44-jcs-2024';
+export const KEY_ALGORITHM = 'ML-DSA-44';
+const MLDSA44_MULTICODEC = new Uint8Array([0x90, 0x24]); // varint of 0x1210, mldsa-44-pub
+const MLDSA44_PUBLIC_KEY_BYTES = 1312;
+const MLDSA44_SIGNATURE_BYTES = 2420;
 
 export function publicKeyToMultikey(publicKey) {
-  if (publicKey.length !== 32) throw new Error('Ed25519 public keys are 32 bytes');
-  return 'z' + base58btc.encode(concat(ED25519_MULTICODEC, publicKey));
+  if (!(publicKey instanceof Uint8Array) || publicKey.length !== MLDSA44_PUBLIC_KEY_BYTES) throw new Error('ML-DSA-44 public keys are 1312 bytes');
+  return 'z' + base58btc.encode(concat(MLDSA44_MULTICODEC, publicKey));
 }
 
 export function multikeyToPublicKey(multikey) {
   if (typeof multikey !== 'string' || !multikey.startsWith('z')) throw new Error('multikey must be base58btc');
   const bytes = base58btc.decode(multikey.slice(1));
-  if (bytes.length !== 34 || bytes[0] !== 0xed || bytes[1] !== 0x01) throw new Error('multikey is not an Ed25519 public key');
+  if (bytes.length !== MLDSA44_PUBLIC_KEY_BYTES + 2 || bytes[0] !== MLDSA44_MULTICODEC[0] || bytes[1] !== MLDSA44_MULTICODEC[1]) {
+    throw new Error('multikey is not an ML-DSA-44 public key');
+  }
   return bytes.slice(2);
 }
 
-// Imports a 32-byte Ed25519 seed (hex or bytes). The studio keeps the seed in
-// the macOS Keychain; the returned signer never exposes it.
-export async function ed25519FromSeed(seed) {
+// Derives an ML-DSA-44 key pair from its 32-byte FIPS 204 seed (ξ, hex or bytes). The
+// studio keeps the seed in the macOS Keychain; the returned signer never exposes it.
+export async function mlDsa44FromSeed(seed) {
   const raw = typeof seed === 'string' ? hexToBytes(seed) : seed;
   if (!(raw instanceof Uint8Array) || raw.length !== 32) throw new Error('seed must be 32 bytes');
-  const key = await subtle.importKey('pkcs8', concat(PKCS8_ED25519_PREFIX, raw), { name: 'Ed25519' }, true, ['sign']);
-  const jwk = await subtle.exportKey('jwk', key);
-  const publicKey = base64urlToBytes(jwk.x);
+  const { publicKey, secretKey } = ml_dsa44.keygen(raw);
   return {
     publicKey,
-    sign: async (bytes) => new Uint8Array(await subtle.sign({ name: 'Ed25519' }, key, bytes)),
+    // Pure ML-DSA, empty context, hedged (randomized) as FIPS 204 recommends.
+    sign: async (bytes) => ml_dsa44.sign(bytes, secretKey),
   };
 }
 
-// ------------------------------------------------------------ Data Integrity (eddsa-jcs-2022)
+// ------------------------------------------------------------ Data Integrity (mldsa44-jcs-2024)
+// Same transformation and hashing as eddsa-jcs-2022: SHA-256(JCS(proof config)) || SHA-256(JCS(document)).
 async function proofHash(document, proofConfig) {
   const config = { ...proofConfig };
   if (document['@context'] !== undefined) config['@context'] = document['@context'];
   return concat(await sha256(utf8.encode(canonicalize(config))), await sha256(utf8.encode(canonicalize(document))));
 }
 
+// The proof also carries the document's @context when there is one. The hash is the same
+// either way (the spec adds it to the proof config), but implementations that hash only
+// what the proof states (e.g. affinidi-data-integrity, used by didwebvh-rs) then agree too.
 export async function createProof(document, { verificationMethod, created, sign, proofPurpose = 'assertionMethod' }) {
-  const config = { type: 'DataIntegrityProof', cryptosuite: 'eddsa-jcs-2022', verificationMethod, created, proofPurpose };
+  const config = { type: 'DataIntegrityProof', cryptosuite: CRYPTOSUITE, verificationMethod, created, proofPurpose };
+  if (document['@context'] !== undefined) config['@context'] = document['@context'];
   const signature = await sign(await proofHash(document, config));
   return { ...config, proofValue: 'z' + base58btc.encode(signature) };
 }
@@ -149,15 +161,14 @@ export async function createProof(document, { verificationMethod, created, sign,
 // `document` is the secured document without its `proof` property.
 export async function verifyProof(document, proof, publicKey) {
   try {
-    if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== 'eddsa-jcs-2022') return false;
+    if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== CRYPTOSUITE) return false;
     if (typeof proof.proofValue !== 'string' || !proof.proofValue.startsWith('z')) return false;
     const signature = base58btc.decode(proof.proofValue.slice(1));
-    if (signature.length !== 64) return false;
+    if (signature.length !== MLDSA44_SIGNATURE_BYTES || publicKey.length !== MLDSA44_PUBLIC_KEY_BYTES) return false;
     const { proofValue, ...config } = proof;
     if (config['@context'] !== undefined && canonicalize(config['@context']) !== canonicalize(document['@context'])) return false;
     delete config['@context'];
-    const key = await subtle.importKey('raw', publicKey, { name: 'Ed25519' }, false, ['verify']);
-    return await subtle.verify({ name: 'Ed25519' }, key, signature, await proofHash(document, config));
+    return ml_dsa44.verify(signature, await proofHash(document, config), publicKey) === true;
   } catch {
     return false;
   }
@@ -304,7 +315,7 @@ export async function resolveDidWebvh(did, logText, { now = new Date() } = {}) {
     const proofs = Array.isArray(entry.proof) ? entry.proof : entry.proof ? [entry.proof] : [];
     if (!proofs.length) throw new ResolutionError('invalidProof', `entry ${i + 1} has no proof`);
     for (const proof of proofs) {
-      if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== 'eddsa-jcs-2022' || proof.proofPurpose !== 'assertionMethod') {
+      if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== CRYPTOSUITE || proof.proofPurpose !== 'assertionMethod') {
         throw new ResolutionError('invalidProof', `entry ${i + 1} proof has the wrong type, suite or purpose`);
       }
       const match = /^did:key:(z[1-9A-HJ-NP-Za-km-z]+)#(z[1-9A-HJ-NP-Za-km-z]+)$/.exec(proof.verificationMethod || '');

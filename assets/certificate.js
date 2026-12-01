@@ -1,5 +1,5 @@
 // Certificate checks for refurbished.maghoul.com (no DOM; tested in Node).
-import { resolveDidWebvh, verifyCredential } from './trust.js?v=f4363b7be7';
+import { resolveDidWebvh, verifyCredential } from './trust.js?v=abc339428f';
 import qrcode from './vendor/qrcode.mjs?v=ea91d7118a';
 
 export const ISSUER_HOST = 'refurbished.maghoul.com';

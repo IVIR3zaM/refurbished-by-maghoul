@@ -2,7 +2,7 @@
   "@context": [
     "https://www.w3.org/ns/credentials/v2"
   ],
-  "id": "https://refurbished.maghoul.com/c/RBM-NVEF-31EY",
+  "id": "https://refurbished.maghoul.com/c/RBM-1VJG-6XAC",
   "type": [
     "VerifiableCredential",
     "RefurbishmentCertificate"
@@ -28,14 +28,14 @@
     }
   ],
   "issuer": {
-    "id": "did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com",
+    "id": "did:webvh:QmNN7QtkV9STcegzjwGux1ahmpTZiBS3rEc14JY9MriXpM:refurbished.maghoul.com",
     "name": "Refurbished by Maghoul",
     "url": "https://refurbished.maghoul.com/"
   },
-  "validFrom": "2026-11-28T18:51:26Z",
+  "validFrom": "2026-12-01T08:21:52Z",
   "credentialSubject": {
     "type": "RefurbishedGameController",
-    "certificateNumber": "RBM-NVEF-31EY",
+    "certificateNumber": "RBM-1VJG-6XAC",
     "unitId": "DS-0006",
     "product": {
       "manufacturer": "Sony",
@@ -447,10 +447,13 @@
   },
   "proof": {
     "type": "DataIntegrityProof",
-    "cryptosuite": "eddsa-jcs-2022",
-    "verificationMethod": "did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com#cert-1",
-    "created": "2026-11-28T18:51:26Z",
+    "cryptosuite": "mldsa44-jcs-2024",
+    "verificationMethod": "did:webvh:QmNN7QtkV9STcegzjwGux1ahmpTZiBS3rEc14JY9MriXpM:refurbished.maghoul.com#cert-1",
+    "created": "2026-12-01T08:21:52Z",
     "proofPurpose": "assertionMethod",
-    "proofValue": "zW4Fw7hfc9vRaEfCtaSAaaWhmZhLrMTfFeugMfA8rdRTcxsAJ9KhAGem1B1GYbwsaWW3GAXjvKesqVn6nvpDV8X8"
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2"
+    ],
+    "proofValue": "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"
   }
 }

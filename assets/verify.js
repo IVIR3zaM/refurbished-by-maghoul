@@ -5,8 +5,8 @@
 import {
   checkCertificate, checkCredential, publicationState, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
   certificatePdfPath, ISSUER_HOST, MIRROR_URL,
-} from './certificate.js?v=8b695a6b64';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=1b6cf98c6d';
+} from './certificate.js?v=64f2998d03';
+import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=57a0c50df7';
 
 const $ = (slot) => document.querySelector(`[data-slot="${slot}"]`);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -211,7 +211,7 @@ function render(view) {
     [t('chkCertificate'), result.id, true],
     [t('chkIssuer'), 'Refurbished by Maghoul', false],
     [t('chkIdentity'), t('chkIdentityValue', { did: result.issuer, v: result.didVersion?.split('-')[0] }), true],
-    [t('chkSigned'), `${fmtTime(result.vc.proof.created)} · Ed25519 · eddsa-jcs-2022`, false],
+    [t('chkSigned'), `${fmtTime(result.vc.proof.created)} · ML-DSA-44 · ${result.vc.proof.cryptosuite}`, false],
     [t('chkEvidence'), sim ? t('evidenceSim') : t('evidenceHw'), false],
   ];
   if (fromFile) checks.splice(1, 0, [t('chkSource'), t('chkSourceFile'), false]);
