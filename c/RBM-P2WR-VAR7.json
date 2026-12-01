@@ -2,7 +2,7 @@
   "@context": [
     "https://www.w3.org/ns/credentials/v2"
   ],
-  "id": "https://refurbished.maghoul.com/c/RBM-XT01-EYMR",
+  "id": "https://refurbished.maghoul.com/c/RBM-P2WR-VAR7",
   "type": [
     "VerifiableCredential",
     "RefurbishmentCertificate"
@@ -28,14 +28,14 @@
     }
   ],
   "issuer": {
-    "id": "did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com",
+    "id": "did:webvh:QmNN7QtkV9STcegzjwGux1ahmpTZiBS3rEc14JY9MriXpM:refurbished.maghoul.com",
     "name": "Refurbished by Maghoul",
     "url": "https://refurbished.maghoul.com/"
   },
-  "validFrom": "2026-11-29T19:06:05Z",
+  "validFrom": "2026-12-01T08:22:10Z",
   "credentialSubject": {
     "type": "RefurbishedGameController",
-    "certificateNumber": "RBM-XT01-EYMR",
+    "certificateNumber": "RBM-P2WR-VAR7",
     "unitId": "DS-0002",
     "product": {
       "manufacturer": "Sony",
@@ -112,6 +112,16 @@
         },
         {
           "@value": "Akkukapazität in einem vollständigen Entladetest mit 1.655 mAh gemessen (106,1 % der Nennkapazität von 1.560 mAh).",
+          "@language": "de"
+        }
+      ],
+      "grade": [
+        {
+          "@value": "Like New",
+          "@language": "en"
+        },
+        {
+          "@value": "Wie neu",
           "@language": "de"
         }
       ]
@@ -421,10 +431,13 @@
   },
   "proof": {
     "type": "DataIntegrityProof",
-    "cryptosuite": "eddsa-jcs-2022",
-    "verificationMethod": "did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com#cert-1",
-    "created": "2026-11-29T19:06:05Z",
+    "cryptosuite": "mldsa44-jcs-2024",
+    "verificationMethod": "did:webvh:QmNN7QtkV9STcegzjwGux1ahmpTZiBS3rEc14JY9MriXpM:refurbished.maghoul.com#cert-1",
+    "created": "2026-12-01T08:22:10Z",
     "proofPurpose": "assertionMethod",
-    "proofValue": "z2P8NGdGNEfd5WyLoo743TxWmWWk6YvpgJ17Mw23iKUz7se1Sf7E7neQxGUy3WrhCDKiMALrQxQoLcMbEWyiKa1ez"
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2"
+    ],
+    "proofValue": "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"
   }
 }
