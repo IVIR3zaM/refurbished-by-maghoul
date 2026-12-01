@@ -5,14 +5,15 @@
 // Standards used:
 //   - did:webvh v1.0 (https://identity.foundation/didwebvh/v1.0/) for the issuer DID
 //   - W3C Verifiable Credentials Data Model 2.0
-//   - W3C Data Integrity, cryptosuite mldsa44-jcs-2024 (ML-DSA-44, FIPS 204, + RFC 8785 JCS)
-//     from the W3C Quantum-Safe Cryptosuites v0.3 report — post-quantum, still experimental.
+//   - W3C Data Integrity, cryptosuites eddsa-jcs-2022 (Ed25519) and mldsa44-jcs-2024
+//     (ML-DSA-44, FIPS 204; W3C Quantum-Safe Cryptosuites v0.3 — post-quantum, experimental),
+//     both over RFC 8785 JCS
 //
-// Post-quantum only (owner decision, 1 Dec 2026): DID-log entries and certificates are
-// signed with ML-DSA-44. did:webvh 1.0 itself names eddsa-jcs-2022 for log entries, so this
-// identity is off-spec there; the DIF reference didwebvh-rs resolves it with its
-// experimental-pqc feature. Ed25519 is not accepted at all, so a signature cannot be
-// downgraded to a quantum-vulnerable algorithm.
+// Owner decision, 1 Dec 2026: certificates are signed with ML-DSA-44 only (an Ed25519-signed
+// certificate is refused, so certificates cannot be downgraded). The did:webvh update key is
+// Ed25519 so that did:webvh 1.0 resolvers (e.g. the Universal Resolver) resolve the identity;
+// ML-DSA-44 log entries are also accepted, for swapping the update key once resolvers
+// support post-quantum suites.
 //
 // Deliberately unsupported (rejected rather than half-implemented): did:webvh
 // witnesses, key pre-rotation and portable DIDs. The issuer DID uses none of them.
@@ -106,42 +107,69 @@ async function hashJcs(value) {
   return base58btc.encode(concat(new Uint8Array([0x12, 0x20]), digest));
 }
 
-// ------------------------------------------------------------ keys (ML-DSA-44)
-export const CRYPTOSUITE = 'mldsa44-jcs-2024';
-export const KEY_ALGORITHM = 'ML-DSA-44';
-const MLDSA44_MULTICODEC = new Uint8Array([0x90, 0x24]); // varint of 0x1210, mldsa-44-pub
-const MLDSA44_PUBLIC_KEY_BYTES = 1312;
-const MLDSA44_SIGNATURE_BYTES = 2420;
+// ------------------------------------------------------------ keys
+// Each key algorithm is tied to exactly one cryptosuite (the key decides the suite, so a
+// proof can never claim a different one):
+//   Ed25519    eddsa-jcs-2022    did:webvh update key — the suite did:webvh 1.0 resolvers accept
+//   ML-DSA-44  mldsa44-jcs-2024  certificate (assertion) key — post-quantum; also accepted for
+//                                log entries so the update key can later be swapped to ML-DSA
+const ALGORITHMS = {
+  Ed25519: { codec: [0xed, 0x01], publicKeyBytes: 32, signatureBytes: 64, cryptosuite: 'eddsa-jcs-2022' },
+  'ML-DSA-44': { codec: [0x90, 0x24], publicKeyBytes: 1312, signatureBytes: 2420, cryptosuite: 'mldsa44-jcs-2024' }, // 0x1210 mldsa-44-pub
+};
+// Certificates are only accepted with the post-quantum suite.
+export const CERTIFICATE_CRYPTOSUITE = ALGORITHMS['ML-DSA-44'].cryptosuite;
+export const CERTIFICATE_KEY_ALGORITHM = 'ML-DSA-44';
+export const cryptosuiteFor = (algorithm) => ALGORITHMS[algorithm].cryptosuite;
+const PKCS8_ED25519_PREFIX = new Uint8Array([0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20]);
+
+function algorithmOfKey(publicKey) {
+  const found = Object.entries(ALGORITHMS).find(([, a]) => publicKey instanceof Uint8Array && publicKey.length === a.publicKeyBytes);
+  if (!found) throw new Error('unsupported public key (Ed25519 or ML-DSA-44 expected)');
+  return found[0];
+}
 
 export function publicKeyToMultikey(publicKey) {
-  if (!(publicKey instanceof Uint8Array) || publicKey.length !== MLDSA44_PUBLIC_KEY_BYTES) throw new Error('ML-DSA-44 public keys are 1312 bytes');
-  return 'z' + base58btc.encode(concat(MLDSA44_MULTICODEC, publicKey));
+  const { codec } = ALGORITHMS[algorithmOfKey(publicKey)];
+  return 'z' + base58btc.encode(concat(new Uint8Array(codec), publicKey));
 }
 
-export function multikeyToPublicKey(multikey) {
+export function parseMultikey(multikey) {
   if (typeof multikey !== 'string' || !multikey.startsWith('z')) throw new Error('multikey must be base58btc');
   const bytes = base58btc.decode(multikey.slice(1));
-  if (bytes.length !== MLDSA44_PUBLIC_KEY_BYTES + 2 || bytes[0] !== MLDSA44_MULTICODEC[0] || bytes[1] !== MLDSA44_MULTICODEC[1]) {
-    throw new Error('multikey is not an ML-DSA-44 public key');
+  for (const [algorithm, a] of Object.entries(ALGORITHMS)) {
+    if (bytes.length === a.publicKeyBytes + 2 && bytes[0] === a.codec[0] && bytes[1] === a.codec[1]) return { algorithm, publicKey: bytes.slice(2) };
   }
-  return bytes.slice(2);
+  throw new Error('multikey is not an Ed25519 or ML-DSA-44 public key');
 }
 
-// Derives an ML-DSA-44 key pair from its 32-byte FIPS 204 seed (ξ, hex or bytes). The
-// studio keeps the seed in the macOS Keychain; the returned signer never exposes it.
-export async function mlDsa44FromSeed(seed) {
+export const multikeyToPublicKey = (multikey) => parseMultikey(multikey).publicKey;
+
+function seedBytes(seed) {
   const raw = typeof seed === 'string' ? hexToBytes(seed) : seed;
   if (!(raw instanceof Uint8Array) || raw.length !== 32) throw new Error('seed must be 32 bytes');
-  const { publicKey, secretKey } = ml_dsa44.keygen(raw);
-  return {
-    publicKey,
-    // Pure ML-DSA, empty context, hedged (randomized) as FIPS 204 recommends.
-    sign: async (bytes) => ml_dsa44.sign(bytes, secretKey),
-  };
+  return raw;
 }
 
-// ------------------------------------------------------------ Data Integrity (mldsa44-jcs-2024)
-// Same transformation and hashing as eddsa-jcs-2022: SHA-256(JCS(proof config)) || SHA-256(JCS(document)).
+// Imports a 32-byte Ed25519 seed (hex or bytes). The studio keeps seeds in the macOS
+// Keychain; the returned signer never exposes them.
+export async function ed25519FromSeed(seed) {
+  const key = await subtle.importKey('pkcs8', concat(PKCS8_ED25519_PREFIX, seedBytes(seed)), { name: 'Ed25519' }, true, ['sign']);
+  const jwk = await subtle.exportKey('jwk', key);
+  const b64 = jwk.x.replace(/-/g, '+').replace(/_/g, '/');
+  const publicKey = Uint8Array.from(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  return { algorithm: 'Ed25519', publicKey, sign: async (bytes) => new Uint8Array(await subtle.sign({ name: 'Ed25519' }, key, bytes)) };
+}
+
+// Derives an ML-DSA-44 key pair from its 32-byte FIPS 204 seed (ξ, hex or bytes).
+export async function mlDsa44FromSeed(seed) {
+  const { publicKey, secretKey } = ml_dsa44.keygen(seedBytes(seed));
+  // Pure ML-DSA, empty context, hedged (randomized) as FIPS 204 recommends.
+  return { algorithm: 'ML-DSA-44', publicKey, sign: async (bytes) => ml_dsa44.sign(bytes, secretKey) };
+}
+
+// ------------------------------------------------------------ Data Integrity (eddsa-jcs-2022, mldsa44-jcs-2024)
+// Both suites hash the same way: SHA-256(JCS(proof config)) || SHA-256(JCS(document)).
 async function proofHash(document, proofConfig) {
   const config = { ...proofConfig };
   if (document['@context'] !== undefined) config['@context'] = document['@context'];
@@ -151,24 +179,31 @@ async function proofHash(document, proofConfig) {
 // The proof also carries the document's @context when there is one. The hash is the same
 // either way (the spec adds it to the proof config), but implementations that hash only
 // what the proof states (e.g. affinidi-data-integrity, used by didwebvh-rs) then agree too.
-export async function createProof(document, { verificationMethod, created, sign, proofPurpose = 'assertionMethod' }) {
-  const config = { type: 'DataIntegrityProof', cryptosuite: CRYPTOSUITE, verificationMethod, created, proofPurpose };
+export async function createProof(document, { verificationMethod, created, sign, cryptosuite = CERTIFICATE_CRYPTOSUITE, proofPurpose = 'assertionMethod' }) {
+  if (!Object.values(ALGORITHMS).some((a) => a.cryptosuite === cryptosuite)) throw new Error(`unsupported cryptosuite ${cryptosuite}`);
+  const config = { type: 'DataIntegrityProof', cryptosuite, verificationMethod, created, proofPurpose };
   if (document['@context'] !== undefined) config['@context'] = document['@context'];
   const signature = await sign(await proofHash(document, config));
   return { ...config, proofValue: 'z' + base58btc.encode(signature) };
 }
 
-// `document` is the secured document without its `proof` property.
+// `document` is the secured document without its `proof` property. The key's algorithm
+// decides the only cryptosuite the proof may use.
 export async function verifyProof(document, proof, publicKey) {
   try {
-    if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== CRYPTOSUITE) return false;
+    const algorithm = algorithmOfKey(publicKey);
+    const a = ALGORITHMS[algorithm];
+    if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== a.cryptosuite) return false;
     if (typeof proof.proofValue !== 'string' || !proof.proofValue.startsWith('z')) return false;
     const signature = base58btc.decode(proof.proofValue.slice(1));
-    if (signature.length !== MLDSA44_SIGNATURE_BYTES || publicKey.length !== MLDSA44_PUBLIC_KEY_BYTES) return false;
+    if (signature.length !== a.signatureBytes) return false;
     const { proofValue, ...config } = proof;
     if (config['@context'] !== undefined && canonicalize(config['@context']) !== canonicalize(document['@context'])) return false;
     delete config['@context'];
-    return ml_dsa44.verify(signature, await proofHash(document, config), publicKey) === true;
+    const data = await proofHash(document, config);
+    if (algorithm === 'ML-DSA-44') return ml_dsa44.verify(signature, data, publicKey) === true;
+    const key = await subtle.importKey('raw', publicKey, { name: 'Ed25519' }, false, ['verify']);
+    return await subtle.verify({ name: 'Ed25519' }, key, signature, data);
   } catch {
     return false;
   }
@@ -229,7 +264,8 @@ export async function createDidWebvh({ domain, path = [], updateKeys, sign, vers
   const entry = JSON.parse(JSON.stringify(preliminary).replaceAll('{SCID}', scid));
   entry.versionId = `1-${await entryHash(entry)}`; // entry.versionId was set to the SCID by the replacement
   const signer = updateKeys[0];
-  entry.proof = [await createProof(entry, { verificationMethod: `did:key:${signer}#${signer}`, created: versionTime, sign })];
+  const cryptosuite = cryptosuiteFor(parseMultikey(signer).algorithm);
+  entry.proof = [await createProof(entry, { verificationMethod: `did:key:${signer}#${signer}`, created: versionTime, sign, cryptosuite })];
   const did = ['did:webvh', scid, domain.replace(':', '%3A'), ...path].join(':');
   if (entry.state.id !== did) throw new Error('state.id must be the DID with the {SCID} placeholder');
   return { did, scid, log: JSON.stringify(entry) + '\n' };
@@ -315,7 +351,7 @@ export async function resolveDidWebvh(did, logText, { now = new Date() } = {}) {
     const proofs = Array.isArray(entry.proof) ? entry.proof : entry.proof ? [entry.proof] : [];
     if (!proofs.length) throw new ResolutionError('invalidProof', `entry ${i + 1} has no proof`);
     for (const proof of proofs) {
-      if (proof?.type !== 'DataIntegrityProof' || proof.cryptosuite !== CRYPTOSUITE || proof.proofPurpose !== 'assertionMethod') {
+      if (proof?.type !== 'DataIntegrityProof' || !['eddsa-jcs-2022', 'mldsa44-jcs-2024'].includes(proof.cryptosuite) || proof.proofPurpose !== 'assertionMethod') {
         throw new ResolutionError('invalidProof', `entry ${i + 1} proof has the wrong type, suite or purpose`);
       }
       const match = /^did:key:(z[1-9A-HJ-NP-Za-km-z]+)#(z[1-9A-HJ-NP-Za-km-z]+)$/.exec(proof.verificationMethod || '');
@@ -343,9 +379,9 @@ export async function resolveDidWebvh(did, logText, { now = new Date() } = {}) {
 }
 
 // ------------------------------------------------------------ Verifiable Credentials
-export async function issueCredential(credential, { verificationMethod, created, sign }) {
+export async function issueCredential(credential, { verificationMethod, created, sign, cryptosuite = CERTIFICATE_CRYPTOSUITE }) {
   const { proof, ...unsecured } = credential;
-  return { ...unsecured, proof: await createProof(unsecured, { verificationMethod, created, sign }) };
+  return { ...unsecured, proof: await createProof(unsecured, { verificationMethod, created, sign, cryptosuite }) };
 }
 
 // resolveDid(did) must return the issuer's current DID document (or null).
@@ -367,6 +403,9 @@ export async function verifyCredential(vc, { resolveDid, now = new Date() }) {
     if (!didDocument) return fail('issuer DID is deactivated or cannot be resolved');
     const method = (didDocument.verificationMethod || []).find((m) => m.id === proof.verificationMethod);
     if (!method || method.type !== 'Multikey') return fail('signing key is not in the issuer DID document');
+    if (proof.cryptosuite !== CERTIFICATE_CRYPTOSUITE || parseMultikey(method.publicKeyMultibase).algorithm !== CERTIFICATE_KEY_ALGORITHM) {
+      return fail('certificates must carry a post-quantum ML-DSA-44 signature');
+    }
     const assertion = (didDocument.assertionMethod || []).some((a) => (typeof a === 'string' ? a : a?.id) === method.id);
     if (!assertion) return fail('signing key is not authorized to issue credentials');
     if (!await verifyProof(unsecured, proof, multikeyToPublicKey(method.publicKeyMultibase))) {
