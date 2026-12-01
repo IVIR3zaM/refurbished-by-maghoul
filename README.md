@@ -12,8 +12,8 @@ bleibt, wenn die Hauptseite nicht erreichbar ist.
 | Path | Content |
 | --- | --- |
 | `index.html`, `certificate.html`, `assets/` | The same verifier pages as the main site (German and English). Verification runs in the browser. |
-| `.well-known/did.jsonl` | The issuer's `did:webvh` identity log (`did:webvh:Qmd1ndQzysW2HUTVYyfheRmSpzdJaaQ49pd37dN4q6RVGR:refurbished.maghoul.com`). |
-| `c/RBM-XXXX-XXXX.json` | Signed certificates (W3C Verifiable Credentials, Ed25519 / `eddsa-jcs-2022`). |
+| `.well-known/did.jsonl` | The issuer's `did:webvh` identity log (`did:webvh:QmNN7QtkV9STcegzjwGux1ahmpTZiBS3rEc14JY9MriXpM:refurbished.maghoul.com`, signed with post-quantum ML-DSA-44 keys since 1 December 2026). |
+| `c/RBM-XXXX-XXXX.json` | Signed certificates (W3C Verifiable Credentials, post-quantum ML-DSA-44 / `mldsa44-jcs-2024`). |
 | `c/RBM-XXXX-XXXX.de.pdf`, `.en.pdf` | Printable copies with the signed certificate embedded as a PDF attachment. |
 
 ## Why a copy can be trusted
