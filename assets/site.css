@@ -275,3 +275,13 @@ html.as-print .cert .src { font-size: 7.5pt; }
 html.as-print .cert h4 { margin: 3mm 0 1mm; font-size: 8.5pt; }
 html.as-print .cert-foot { margin-top: 4mm; padding-top: 4mm; }
 html.as-print .cert-ids div { padding: 2mm 3mm 1.8mm 0; }
+
+/* ---------- legal notices */
+.legal-links { display: flex; flex-wrap: wrap; gap: 12px 22px; color: var(--muted); }
+.legal-page { padding-top: 40px; padding-bottom: 64px; }
+.legal-page article { max-width: 760px; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+.legal-page h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.2; margin: 24px 0; }
+.legal-page h2 { font-size: 21px; line-height: 1.4; margin: 32px 0 12px; }
+.legal-page p { margin: 0 0 16px; }
+.legal-page address { font-style: normal; }
+.legal-page a { color: var(--lav); text-underline-offset: 3px; }

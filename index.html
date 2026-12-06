@@ -13,10 +13,11 @@
   <link rel="canonical" href="https://refurbished.maghoul.com/">
   <title>Refurbished by Maghoul — every controller, accounted for</title>
   <link rel="icon" href="assets/mark.svg?v=54c2812d27" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=d76c5e14ce">
-  <script type="module" src="assets/home.js?v=19a74333b4"></script>
+  <link rel="stylesheet" href="assets/site.css?v=94c521cf94">
+  <link rel="stylesheet" href="assets/home.css?v=a3e4f7fca3">
+  <script type="module" src="assets/home.js?v=4a1ddb288d"></script>
 </head>
-<body>
+<body class="brand-home">
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
   <header class="topbar">
     <div class="wrap">
@@ -35,9 +36,9 @@
     <p class="mirror-note" data-slot="mirrorNote" data-i18n="mirrorNote" hidden></p>
     <section class="hero" aria-labelledby="title">
       <div>
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">Restored by hand · tested · signed</span></p>
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">Restored by hand · measured · signed</span></p>
         <h1 id="title"><span class="h1a" data-i18n="heroA">Every controller,</span><span data-i18n="heroB">accounted for.</span></h1>
-        <p class="lede" data-i18n="lede">Each controller we restore leaves the workshop with a digitally signed certificate: what was done, how it tested at final inspection, and the serial number it belongs to. Enter the number printed under the QR code to verify yours.</p>
+        <p class="lede" data-i18n="lede">Individually refurbished DualSense controllers. Each one is taken apart, cleaned, fitted with contactless TMR sticks, measured, function-tested and issued a signed certificate.</p>
         <form class="lookup" id="lookup" novalidate autocomplete="off">
           <label for="cert" data-i18n="certLabel">Certificate number</label>
           <input id="cert" name="cert" inputmode="text" spellcheck="false" maxlength="20" placeholder="RBM-XXXX-XXXX" aria-describedby="lookup-note">
@@ -68,7 +69,195 @@
       </svg>
     </section>
 
-    <section class="steps" aria-label="How verification works">
+    <section class="brand-section values-section" aria-labelledby="values-title">
+      <h2 data-i18n="valuesTitle" id="values-title">What “Refurbished by Maghoul” means</h2>
+      <div class="value-grid">
+        <article class="value-card value-genuine">
+          <img src="assets/values/genuine.svg?v=a60ffb7122" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="genuineTitle">Genuine Sony, checked electronically</h3>
+            <p data-i18n="genuineText">Every controller is read out over USB; clones are rejected. The serial on the housing must match the mainboard, or a housing swap is disclosed.</p>
+          </div>
+        </article>
+        <article class="value-card value-tmr">
+          <img class="value-photo" src="assets/photos/k-silver-tmr.jpg?v=0baacc8c0c" width="900" height="573" loading="lazy" alt="Workshop photo of a mainboard fitted with two blue K-Silver TMR stick modules" data-i18n-attr="alt:tmrPhotoAlt">
+          <div>
+            <h3 data-i18n="tmrTitle">Contactless TMR sticks</h3>
+            <p data-i18n="tmrText">Both sticks are replaced with K-Silver JS13 Pro+ TMR modules: potentiometer sticks drift as the wiper wears its resistive track; TMR reads position magnetically without sliding contact, removing that wear mechanism. Circularity error and centre offset are measured on every unit and printed on its certificate.</p>
+          </div>
+        </article>
+        <article class="value-card value-battery">
+          <img src="assets/values/battery.svg?v=74d3a793ef" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="batteryTitle">Every battery measured</h3>
+            <p data-i18n="batteryText">Each battery is discharge-tested on the bench. Its measured capacity in mAh and percentage of rated capacity are on the certificate: capacity today, not a lifetime promise.</p>
+          </div>
+        </article>
+        <article class="value-card value-clean">
+          <img src="assets/values/clean.svg?v=c8f59ecac2" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="cleanTitle">Fully taken apart, deep-cleaned</h3>
+            <p data-i18n="cleanText">The housing interior, mainboard area and contacts are cleaned with high-purity isopropyl alcohol. This removes dirt and skin oil that make buttons sticky or unreliable.</p>
+          </div>
+        </article>
+        <article class="value-card value-contacts">
+          <img src="assets/values/contacts.svg?v=941daba703" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="contactsTitle">Every button contact cleaned</h3>
+            <p data-i18n="contactsText">Dirty contacts can cause missed or double presses, or require a harder press. If a button still does not feel or register right after cleaning, its rubber membrane is replaced.</p>
+          </div>
+        </article>
+        <article class="value-card value-shell">
+          <img src="assets/values/shell.svg?v=8a979d2b1e" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="shellTitle">Shell cleaned and refreshed</h3>
+            <p data-i18n="shellText">The housing is cleaned and cosmetically refreshed so it leaves the workshop in the best shape it can be.</p>
+          </div>
+        </article>
+        <article class="value-card value-functions">
+          <img src="assets/values/functions.svg?v=f126ee6c3d" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="functionsTitle">Every function tested</h3>
+            <p data-i18n="functionsText">Final inspection covers buttons, sticks, triggers including adaptive triggers, touchpad, motion sensor, lights, haptics, speaker, microphone, headphone jack, USB, Bluetooth play and charging.</p>
+          </div>
+        </article>
+        <article class="value-card value-signed">
+          <img src="assets/values/signed.svg?v=aa854acc0c" width="88" height="88" alt="" aria-hidden="true" loading="lazy">
+          <div>
+            <h3 data-i18n="signedTitle">Signed, verifiable certificate</h3>
+            <p data-i18n="signedText">What was done and how it tested, signed and checkable by anyone. No need to take our word for it: check it yourself.</p>
+          </div>
+        </article>
+      </div>
+      <div class="values-strip">
+        <p data-i18n="photosPoint">Real photos of your exact controller — never stock photos</p>
+        <p data-i18n="repairPoint">Repaired instead of thrown away</p>
+      </div>
+    </section>
+    <section class="brand-section" aria-labelledby="process-title">
+      <h2 data-i18n="processTitle" id="process-title">From intake to certificate</h2>
+      <ol class="process-list">
+        <li>
+          <span data-i18n="process1">Intake diagnosis</span>
+        </li>
+        <li>
+          <span data-i18n="process2">Teardown &amp; deep clean</span>
+        </li>
+        <li>
+          <span data-i18n="process3">TMR sticks fitted &amp; calibrated</span>
+        </li>
+        <li>
+          <span data-i18n="process4">Battery discharge test</span>
+        </li>
+        <li>
+          <span data-i18n="process5">Final inspection</span>
+        </li>
+        <li>
+          <span data-i18n="process6">Signed certificate</span>
+        </li>
+      </ol>
+    </section>
+    <section class="brand-section proof-section" aria-labelledby="proof-title">
+      <div>
+        <p data-i18n="proofUnit" class="section-kicker">DS-0006 · RBM-0QFQ-6SFY</p>
+        <h2 data-i18n="proofTitle" id="proof-title">Proof, not promises</h2>
+        <p data-i18n="proofIntro" class="section-intro">One real controller, before and after the work. Its worn original sticks were measured at intake; the final results below are recorded in its signed certificate.</p>
+        <p data-i18n="proofExplain" class="section-intro">Circularity error describes how far a full stick sweep deviates from a perfect circle; lower is better.</p>
+      </div>
+      <div class="proof-panel">
+        <h3 data-i18n="proofMetric">Circularity error</h3>
+        <div class="proof-stick">
+          <h4 data-i18n="proofLeft">Left stick</h4>
+          <div class="proof-reading">
+            <span data-i18n="proofBefore">At intake · worn original sticks</span>
+            <strong data-i18n="proofLeftBefore">12.5 %</strong>
+          </div>
+          <div class="proof-track before-left" aria-hidden="true">
+            <span>
+            </span>
+          </div>
+          <div class="proof-reading after">
+            <span data-i18n="proofAfter">After fitting · K-Silver TMR</span>
+            <strong data-i18n="proofLeftAfter">6.1 %</strong>
+          </div>
+          <div class="proof-track after-left" aria-hidden="true">
+            <span>
+            </span>
+          </div>
+        </div>
+        <div class="proof-stick">
+          <h4 data-i18n="proofRight">Right stick</h4>
+          <div class="proof-reading">
+            <span data-i18n="proofBefore">At intake · worn original sticks</span>
+            <strong data-i18n="proofRightBefore">18.2 %</strong>
+          </div>
+          <div class="proof-track before-right" aria-hidden="true">
+            <span>
+            </span>
+          </div>
+          <div class="proof-reading after">
+            <span data-i18n="proofAfter">After fitting · K-Silver TMR</span>
+            <strong data-i18n="proofRightAfter">5.6 %</strong>
+          </div>
+          <div class="proof-track after-right" aria-hidden="true">
+            <span>
+            </span>
+          </div>
+        </div>
+        <p data-i18n="proofCentre" class="proof-note">Centre offset at final inspection: 0 % on both sticks.</p>
+        <p data-i18n="proofBattery" class="proof-battery">Battery capacity measured at 1,556 mAh in a full discharge test (99.7% of the 1,560 mAh rating).</p>
+        <a data-i18n="seeCertificate" class="text-link" href="c/RBM-0QFQ-6SFY" data-example-certificate>See this certificate</a>
+      </div>
+    </section>
+    <section class="brand-section" aria-labelledby="available-title">
+      <h2 data-i18n="availableTitle" id="available-title">Available now</h2>
+      <div id="listings" class="listing-grid" aria-live="polite">
+        <p data-i18n="listingsLoading" class="listing-state">Loading available controllers…</p>
+      </div>
+    </section>
+    <section class="brand-section" aria-labelledby="grades-title">
+      <h2 data-i18n="gradesTitle" id="grades-title">Four grades. One standard of function.</h2>
+      <p data-i18n="gradesIntro" class="section-intro">Every grade passes the same full QA gate. Only cosmetics differ; the lowest score across housing, colour, buttons, stick caps and touchpad sets the grade.</p>
+      <div class="grades-grid">
+        <article>
+          <h3 data-i18n="likeNewGrade">Like New</h3>
+          <p data-i18n="likeNewSummary">No visible marks at 40 cm, no yellowing or shine; full grip on the stick caps.</p>
+        </article>
+        <article>
+          <h3 data-i18n="veryGoodGrade">Very Good</h3>
+          <p data-i18n="veryGoodSummary">Fine hairline marks and slight wear; at most a subtle tint visible beside a reference.</p>
+        </article>
+        <article>
+          <h3 data-i18n="goodGrade">Good</h3>
+          <p data-i18n="goodSummary">Visible scuffs, wear or colour differences; the grip texture remains visible.</p>
+        </article>
+        <article>
+          <h3 data-i18n="acceptableGrade">Acceptable</h3>
+          <p data-i18n="acceptableSummary">Pronounced cosmetic wear, such as deeper scratches, small chips or strong yellowing; no structural cracks or torn caps.</p>
+        </article>
+      </div>
+    </section>
+    <section class="brand-section faq" aria-labelledby="faq-title">
+      <h2 data-i18n="faqTitle" id="faq-title">A few precise answers</h2>
+      <details>
+        <summary data-i18n="faq1Q">How do TMR, Hall effect and potentiometer sticks differ?</summary>
+        <p data-i18n="faq1A">Potentiometers use a sliding wiper on a resistive track. TMR (tunnel magnetoresistance) and Hall effect are two different magnetic sensing technologies; both read position without that sliding contact. We fit K-Silver JS13 Pro+ TMR modules and measure each unit’s circularity error and centre offset.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq2Q">What does the battery number mean?</summary>
+        <p data-i18n="faq2A">It is the capacity measured in a bench discharge test, in mAh and as a percentage of the rated capacity. It describes capacity at the time of the test; it does not predict years of life or a fixed playing time.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq3Q">Is it a genuine Sony controller?</summary>
+        <p data-i18n="faq3A">Every controller is checked electronically over USB and clones are rejected. We compare the housing serial with the mainboard serial. A housing replacement, including a different original Sony housing or an aftermarket housing, is disclosed on the certificate.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq4Q">What does the certificate prove?</summary>
+        <p data-i18n="faq4A">Verification checks who signed the recorded work, identifiers and test results, and that the signed content has not changed. The results describe that controller at final inspection. A valid signature does not independently repeat those tests, prove the condition of a controller in your hands or predict future performance.</p>
+      </details>
+    </section>
+
+    <section class="steps" aria-label="How verification works" data-i18n-attr="aria-label:verificationLabel">
       <div>
         <span class="step-no" data-i18n="step1k">01 · SIGNED AT THE BENCH</span>
         <h2 data-i18n="step1h">Tested, then signed</h2>
@@ -100,6 +289,10 @@
     <div class="wrap">
       <span data-i18n="footLeft">Refurbished by Maghoul · individually restored DualSense controllers</span>
       <span data-i18n="footHome">Independent workshop, not affiliated with Sony Interactive Entertainment. No tracking, no cookies.</span>
+      <nav class="legal-links" aria-label="Legal information" data-i18n-attr="aria-label:legalNav">
+        <a href="impressum.html" data-i18n="legalLink">Legal notice</a>
+        <a href="datenschutz.html" data-i18n="privacyLink">Privacy</a>
+      </nav>
     </div>
   </footer>
 </body>

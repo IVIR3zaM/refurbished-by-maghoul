@@ -2,7 +2,10 @@
 // issuer identity log. Works on refurbished.maghoul.com and on a mirror.
 import { resolveDidWebvh } from './trust.js?v=e1aa7a44a9';
 import { normalizeCertificateId, extractCertificateFromPdf, ISSUER_HOST, CERT_ID_RE } from './certificate.js?v=697afffae2';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=57a0c50df7';
+import { initI18n, onLanguageChange, t, lang, locale, STRINGS } from './i18n.js?v=69980a4cd3';
+
+import { registerBrandStrings } from './brand-content.js?v=8f3229a27d';
+import { renderListings } from './listings.js?v=944eb16ae2';
 
 const FILE_KEY = 'rbm-file';
 const MAX_FILE = 8 * 1024 * 1024;
@@ -10,6 +13,7 @@ const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 // Pretty /c/<id> addresses need the issuer's web server; mirrors use certificate.html?id=.
 const certificateUrl = (id) => (location.hostname === ISSUER_HOST || local ? `c/${id}` : `certificate.html?id=${id}`);
 
+registerBrandStrings(STRINGS);
 initI18n();
 document.querySelector('[data-slot="mirrorNote"]').hidden = location.hostname === ISSUER_HOST || local;
 
@@ -100,4 +104,35 @@ onLanguageChange(() => {
     identity = { ok: false };
   }
   showIdentity();
+})();
+
+// ---------------------------------------------------------------- workshop listings
+const listingEl = document.getElementById('listings');
+let listingData = null;
+let listingsFailed = false;
+function showListings() {
+  if (listingData !== null) {
+    renderListings(listingEl, listingData, { language: lang(), translate: t, certificateUrl });
+  } else {
+    const key = listingsFailed ? 'listingsError' : 'listingsLoading';
+    const state = document.createElement('p');
+    state.setAttribute('class', 'listing-state');
+    state.setAttribute('data-i18n', key);
+    state.textContent = t(key);
+    listingEl.replaceChildren(state);
+  }
+}
+// Match the existing mirror route convention without changing certificate verification.
+const exampleLink = document.querySelector('[data-example-certificate]');
+exampleLink.setAttribute('href', certificateUrl('RBM-0QFQ-6SFY'));
+onLanguageChange(showListings);
+(async () => {
+  try {
+    const response = await fetch('listings.json', { cache: 'no-cache' });
+    if (!response.ok) throw new Error('unavailable');
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error('invalid listings');
+    listingData = data;
+  } catch { listingsFailed = true; }
+  showListings();
 })();
