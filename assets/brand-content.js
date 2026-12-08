@@ -2,6 +2,14 @@
 
 export const BRAND_STRINGS = {
   "en": {
+    "missionTitle": "Our mission: giving controllers a second life",
+    "missionIntro": "We want to give used DualSense controllers a second life: through careful refurbishing, one unit at a time, done properly.",
+    "mission1Title": "What we replace:",
+    "mission1Text": "On every controller we replace both stick modules with K-Silver JS13 Pro+ TMR. If the measured battery capacity is below 85 % of the rating, we replace the battery.",
+    "mission2Title": "Sticks without a sliding contact:",
+    "mission2Text": "TMR sticks sense the position contactlessly with magnetic sensors. There is no carbon track that wears through friction. This is not a statement about the service life of an individual controller.",
+    "mission3Title": "Every battery is measured:",
+    "mission3Text": "We discharge every battery at 0.30 A down to 3.0 V. This lets weak cells be found before sale. The measured capacity is on the certificate; it is a snapshot and says nothing about future lifetime.",
     "eyebrow": "Restored by hand · measured · signed",
     "lede": "Individually refurbished DualSense controllers. Each one is taken apart, cleaned, fitted with contactless TMR sticks, measured, function-tested and issued a signed certificate.",
     "valuesTitle": "What “Refurbished by Maghoul” means",
@@ -87,11 +95,17 @@ export const BRAND_STRINGS = {
     "contactsShort": "Every button contact cleaned",
     "shellShort": "Shell cleaned and refreshed",
     "functionsShort": "Every function checked at final inspection",
-    "signedShort": "Signed, verifiable certificate",
-    "brandCardFooter": "Verify the certificate:",
-    "brandCardDomain": "refurbished.maghoul.com"
+    "signedShort": "Signed, verifiable certificate"
   },
   "de": {
+    "missionTitle": "Unsere Mission: Controllern ein zweites Leben geben",
+    "missionIntro": "Wir möchten gebrauchten DualSense-Controllern ein zweites Leben geben: durch sorgfältiges Aufarbeiten, Stück für Stück und richtig gemacht.",
+    "mission1Title": "Was wir austauschen:",
+    "mission1Text": "Bei jedem Controller ersetzen wir beide Stick-Module durch K-Silver JS13 Pro+ TMR. Liegt die gemessene Akkukapazität unter 85 % der Nennkapazität, tauschen wir den Akku.",
+    "mission2Title": "Sticks ohne Schleifkontakt:",
+    "mission2Text": "TMR-Sticks erfassen die Position berührungslos mit Magnetsensoren. Eine Kohlebahn, die sich durch Reibung abnutzt, gibt es dort nicht. Eine Aussage zur Lebensdauer eines einzelnen Controllers ist das nicht.",
+    "mission3Title": "Jeder Akku wird gemessen:",
+    "mission3Text": "Wir entladen jeden Akku mit 0,30 A bis 3,0 V. So lassen sich schwache Zellen vor dem Verkauf erkennen. Die gemessene Kapazität steht im Zertifikat; sie ist eine Momentaufnahme und sagt nichts über die künftige Lebensdauer.",
     "eyebrow": "Von Hand aufbereitet · gemessen · signiert",
     "lede": "Einzeln generalüberholte DualSense-Controller. Jeder wird zerlegt, gereinigt, mit berührungslosen TMR-Sticks ausgestattet, vermessen und auf alle Funktionen geprüft – und erhält ein signiertes Zertifikat.",
     "valuesTitle": "Was „Refurbished by Maghoul“ bedeutet",
@@ -177,9 +191,7 @@ export const BRAND_STRINGS = {
     "contactsShort": "Jeder Tastenkontakt gereinigt",
     "shellShort": "Gehäuse gereinigt und aufgefrischt",
     "functionsShort": "Jede Funktion bei der Endkontrolle geprüft",
-    "signedShort": "Signiertes, überprüfbares Zertifikat",
-    "brandCardFooter": "Zertifikat prüfen:",
-    "brandCardDomain": "refurbished.maghoul.com"
+    "signedShort": "Signiertes, überprüfbares Zertifikat"
   }
 };
 

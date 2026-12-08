@@ -15,6 +15,9 @@
 .value-tmr h3 { color: var(--lav); }
 .values-strip { display: grid; margin-top: 22px; border-block: 1px solid var(--line); padding: 18px 0; gap: 12px; }
 .values-strip p { color: var(--mint); font-size: 13px; }
+.mission-list { max-width: 840px; padding-left: 22px; margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.8; }
+.mission-list li + li { margin-top: 16px; }
+.mission-list strong { color: var(--text); }
 .process-list { list-style: none; counter-reset: process; display: grid; padding: 0; margin: 0; gap: 22px; }
 .process-list li { counter-increment: process; display: flex; align-items: baseline; gap: 16px; font-size: 15px; line-height: 1.6; }
 .process-list li::before { content: "0" counter(process); color: var(--lav); font: 12px var(--mono); }

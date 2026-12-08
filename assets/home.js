@@ -2,9 +2,9 @@
 // issuer identity log. Works on refurbished.maghoul.com and on a mirror.
 import { resolveDidWebvh } from './trust.js?v=e1aa7a44a9';
 import { normalizeCertificateId, extractCertificateFromPdf, ISSUER_HOST, CERT_ID_RE } from './certificate.js?v=697afffae2';
-import { initI18n, onLanguageChange, t, lang, locale, STRINGS } from './i18n.js?v=4f0e6990cd';
+import { initI18n, onLanguageChange, t, lang, locale, STRINGS } from './i18n.js?v=993b21537d';
 
-import { registerBrandStrings } from './brand-content.js?v=b7bc208c83';
+import { registerBrandStrings } from './brand-content.js?v=db953a2827';
 import { renderListings } from './listings.js?v=944eb16ae2';
 
 const FILE_KEY = 'rbm-file';
