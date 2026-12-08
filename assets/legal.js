@@ -1,5 +1,5 @@
 // Text-only language switching for the legal pages.
-import { initI18n } from './i18n.js?v=993b21537d';
+import { initI18n } from './i18n.js?v=c665c11140';
 
 initI18n();
 const local = ['localhost', '127.0.0.1', ''].includes(location.hostname);
