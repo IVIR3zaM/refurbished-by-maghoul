@@ -28,7 +28,7 @@
 .proof-reading.after strong { color: var(--mint); }
 .proof-track { height: 6px; border-radius: 4px; background: #ffffff08; margin-top: 7px; }
 .proof-track span { display: block; height: 100%; border-radius: inherit; background: var(--amber); }
-/* Common 0–20% scale: intake values supplied by the workshop; final values from RBM-0QFQ-6SFY. */
+/* Common 0–20% scale: intake values supplied by the workshop; final values from RBM-ERM0-HBS0. */
 .before-left span { width: 62.5%; }
 .before-right span { width: 91%; }
 .after-left span { width: 30.5%; background: var(--mint); }

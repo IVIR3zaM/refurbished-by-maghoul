@@ -4,7 +4,7 @@ import { resolveDidWebvh } from './trust.js?v=e1aa7a44a9';
 import { normalizeCertificateId, extractCertificateFromPdf, ISSUER_HOST, CERT_ID_RE } from './certificate.js?v=697afffae2';
 import { initI18n, onLanguageChange, t, lang, locale, STRINGS } from './i18n.js?v=4f0e6990cd';
 
-import { registerBrandStrings } from './brand-content.js?v=cfd6bf3edb';
+import { registerBrandStrings } from './brand-content.js?v=b7bc208c83';
 import { renderListings } from './listings.js?v=944eb16ae2';
 
 const FILE_KEY = 'rbm-file';
@@ -124,7 +124,7 @@ function showListings() {
 }
 // Match the existing mirror route convention without changing certificate verification.
 const exampleLink = document.querySelector('[data-example-certificate]');
-exampleLink.setAttribute('href', certificateUrl('RBM-0QFQ-6SFY'));
+exampleLink.setAttribute('href', certificateUrl('RBM-ERM0-HBS0'));
 onLanguageChange(showListings);
 (async () => {
   try {
