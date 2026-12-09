@@ -6,7 +6,7 @@ import {
   checkCertificate, checkCredential, publicationState, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
   certificatePdfPath, ISSUER_HOST, MIRROR_URL,
 } from './certificate.js?v=697afffae2';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=187a638639';
+import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=6064f6f2cc';
 
 const $ = (slot) => document.querySelector(`[data-slot="${slot}"]`);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -134,6 +134,8 @@ function renderCertificate(vc, id) {
   ].filter(Boolean).join(' ');
   list('measurements', (d.measurements || []).map((m) => [label(m.name, `measure.${m.id}`), fmtValue(m.value, m.unit), '']));
   group('measurements', (d.measurements || []).length > 0);
+  $('stickMeasureNote').hidden = !(d.measurements || []).some((m) =>
+    ['left-circularity', 'right-circularity', 'left-centre', 'right-centre'].includes(m.id));
   $('measureSrc').textContent = sim ? t('source.simulated') : t('measureSrc');
   list('bench', (s.manualChecks || []).map((m) => [label(m.name, `check.${m.id}`), t(`result.${m.result}`), `res-${m.result}`]));
 
