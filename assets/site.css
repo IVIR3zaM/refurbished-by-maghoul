@@ -283,11 +283,5 @@ html.as-print .cert-ids div { padding: 2mm 3mm 1.8mm 0; }
 .legal-page h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.2; margin: 24px 0; }
 .legal-page h2 { font-size: 21px; line-height: 1.4; margin: 32px 0 12px; }
 .legal-page p { margin: 0 0 16px; }
-.legal-page .legal-basis { margin-top: 32px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: #ffffff05; font-size: 14px; line-height: 1.6; }
-.legal-page .legal-basis h2 { margin: 0 0 12px; font-size: 17px; }
-.legal-page .legal-basis ul { margin: 0 0 12px; padding-left: 20px; }
-.legal-page .legal-basis li + li { margin-top: 6px; }
-.legal-page .legal-basis p { margin-bottom: 12px; }
-.legal-page .legal-basis p:last-child { margin-bottom: 0; }
 .legal-page address { font-style: normal; }
 .legal-page a { color: var(--lav); text-underline-offset: 3px; }
