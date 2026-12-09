@@ -2,6 +2,10 @@
 
 export const BRAND_STRINGS = {
   "en": {
+    "heroWarrantyTitle": "2 years warranty (Gewährleistung)",
+    "heroWarrantyDelivery": "from delivery",
+    "faqWarrantyQ": "How long does the warranty last?",
+    "faqWarrantyA": "2 years from delivery. If a fault appears in the first 12 months after delivery, it is taken to have been present at delivery, unless that is incompatible with the nature of the controller or of the fault. From the 13th month, you have to prove that the fault was already present at delivery. Write to us through eBay messages or at refurbished@maghoul.com; details are on the Warranty page.",
     "missionTitle": "Our mission: giving controllers a second life",
     "missionIntro": "We want to give used DualSense controllers a second life: through careful refurbishing, one unit at a time, done properly.",
     "mission1Title": "What we replace:",
@@ -100,6 +104,10 @@ export const BRAND_STRINGS = {
     "signedShort": "Signed, verifiable certificate"
   },
   "de": {
+    "heroWarrantyTitle": "2 Jahre Gewährleistung",
+    "heroWarrantyDelivery": "ab Lieferung",
+    "faqWarrantyQ": "Wie lange gilt die Gewährleistung?",
+    "faqWarrantyA": "2 Jahre ab Lieferung. Zeigt sich ein Mangel in den ersten 12 Monaten nach Lieferung, gilt er als schon bei der Lieferung vorhanden, außer das ist mit der Art des Controllers oder des Mangels unvereinbar. Ab dem 13. Monat müssen Sie nachweisen, dass der Mangel schon bei der Lieferung vorhanden war. Schreiben Sie uns über die eBay-Nachrichten oder an refurbished@maghoul.com; Einzelheiten stehen auf der Seite Gewährleistung.",
     "missionTitle": "Unsere Mission: Controllern ein zweites Leben geben",
     "missionIntro": "Wir möchten gebrauchten DualSense-Controllern ein zweites Leben geben: durch sorgfältiges Aufarbeiten, Stück für Stück und richtig gemacht.",
     "mission1Title": "Was wir austauschen:",

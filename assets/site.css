@@ -90,6 +90,13 @@ html.i18n-pending [data-i18n] { visibility: hidden; }
 
 /* ---------- landing */
 .hero { padding: 88px 0 64px; display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; }
+.warranty-badge {
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; max-width: 100%; margin: 0 0 22px;
+  padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--text); font-size: 13px;
+  line-height: 1.45; text-decoration: none;
+}
+.warranty-badge small { color: var(--muted); font-size: 11px; }
+.warranty-badge:hover { border-color: var(--muted); }
 .hero h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 6vw, 76px); line-height: 1.04; letter-spacing: -.02em; }
 .hero h1 span { display: block; color: var(--lav); font-style: italic; }
 .hero p.lede { max-width: 470px; margin: 28px 0 0; color: var(--muted); font-size: 16.5px; line-height: 1.8; }
