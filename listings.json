@@ -1,1 +1,53 @@
-[]
+[
+  {
+    "unit": "DS-0005",
+    "title": {
+      "en": "White DualSense · TMR sticks · Like new · original box",
+      "de": "Weißer DualSense · TMR-Sticks · Wie neu · OVP"
+    },
+    "grade": {
+      "en": "Like new",
+      "de": "Wie neu"
+    },
+    "colour": {
+      "en": "White",
+      "de": "Weiß"
+    },
+    "certificate": "RBM-2GCT-BMFN",
+    "url": "https://www.ebay.de/itm/820458129969"
+  },
+  {
+    "unit": "DS-0002",
+    "title": {
+      "en": "Midnight Black DualSense · TMR sticks · Very good · original box",
+      "de": "DualSense Midnight Black · TMR-Sticks · Sehr gut · OVP"
+    },
+    "grade": {
+      "en": "Very good",
+      "de": "Sehr gut"
+    },
+    "colour": {
+      "en": "Midnight Black",
+      "de": "Midnight Black"
+    },
+    "certificate": "RBM-4QA7-R235",
+    "url": "https://www.ebay.de/itm/820458120135"
+  },
+  {
+    "unit": "DS-0006",
+    "title": {
+      "en": "White DualSense · TMR sticks · Good",
+      "de": "Weißer DualSense · TMR-Sticks · Gut"
+    },
+    "grade": {
+      "en": "Good",
+      "de": "Gut"
+    },
+    "colour": {
+      "en": "White",
+      "de": "Weiß"
+    },
+    "certificate": "RBM-ERM0-HBS0",
+    "url": "https://www.ebay.de/itm/820458134568"
+  }
+]
