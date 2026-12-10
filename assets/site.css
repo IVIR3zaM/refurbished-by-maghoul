@@ -140,6 +140,9 @@ html.i18n-pending [data-i18n] { visibility: hidden; }
 .verify .seal { color: var(--red); }
 .verify[data-state="verified"] .seal { color: var(--mint); }
 .verify[data-state="checking"] .seal { color: var(--lav); }
+.delivery-status { grid-column: 2; margin-top: 10px; color: var(--text); font-size: 13.5px; line-height: 1.7; }
+.delivery-status p { margin: 0; }
+.delivery-status small { display: block; color: var(--muted); font-size: 12px; }
 .checks { grid-column: 2; display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 18px 0 0; font-size: 13.5px; }
 .checks dt { color: var(--muted); }
 .checks dd { margin: 0; color: #e6e1ef; word-break: break-word; }
@@ -225,7 +228,7 @@ html.i18n-pending [data-i18n] { visibility: hidden; }
   html:not(.as-print) .signed .seal-mini, html:not(.as-print) .signed .mono { margin-left: 0; }
   html:not(.as-print) .verify { grid-template-columns: 1fr; padding: 22px; }
   html:not(.as-print) .verify .seal { grid-row: auto; width: 52px; height: 52px; }
-  html:not(.as-print) .checks, html:not(.as-print) .tech { grid-column: 1; grid-template-columns: 1fr; gap: 2px; }
+  html:not(.as-print) .checks, html:not(.as-print) .tech, html:not(.as-print) .delivery-status { grid-column: 1; grid-template-columns: 1fr; gap: 2px; }
   html:not(.as-print) .checks dd { margin-bottom: 8px; }
 }
 @media screen and (max-width: 520px) {

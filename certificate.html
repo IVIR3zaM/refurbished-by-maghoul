@@ -9,8 +9,8 @@
   <meta name="description" content="Verify a Refurbished by Maghoul certificate of refurbishment.">
   <title>Certificate verification · Refurbished by Maghoul</title>
   <link rel="icon" href="assets/mark.svg?v=54c2812d27" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=b724c0b4a1">
-  <script type="module" src="assets/verify.js?v=d829a3436b"></script>
+  <link rel="stylesheet" href="assets/site.css?v=80d8592be6">
+  <script type="module" src="assets/verify.js?v=68b23946e5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
@@ -38,6 +38,10 @@
         </svg>
         <h1 data-slot="title" data-i18n="checkingTitle">Checking certificate…</h1>
         <p class="reason" data-slot="reason" data-i18n="checkingReason">Verifying the signature against the issuer’s identity log.</p>
+        <div class="delivery-status" data-slot="delivery" hidden>
+          <p data-slot="deliveryLine"></p>
+          <small data-slot="deliveryCaption"></small>
+        </div>
         <dl class="checks" data-slot="checks" hidden></dl>
         <details class="tech" data-slot="tech" hidden>
           <summary data-i18n="techSummary">How this was verified</summary>

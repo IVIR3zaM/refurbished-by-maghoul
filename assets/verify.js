@@ -4,9 +4,9 @@
 // the visitor chose on the landing page (<certificate address>#file).
 import {
   checkCertificate, checkCredential, publicationState, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
-  certificatePdfPath, ISSUER_HOST, MIRROR_URL,
+  certificatePdfPath, ISSUER_HOST, MIRROR_URL, CERT_ID_RE,
 } from './certificate.js?v=697afffae2';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=6064f6f2cc';
+import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=383ff509b0';
 
 const $ = (slot) => document.querySelector(`[data-slot="${slot}"]`);
 const SVG = 'http://www.w3.org/2000/svg';
@@ -75,6 +75,54 @@ function renderStatus(state, title, reason, checks = []) {
   const dl = $('checks');
   dl.replaceChildren(...checks.flatMap(([k, v, mono]) => [el('dt', k), el('dd', v, mono ? 'mono' : '')]));
   dl.hidden = !checks.length;
+}
+
+// Delivery information is unsigned, optional metadata. It never enters the
+// certificate verifier or changes its result. Only the matching signed unit's
+// own, strictly shaped record may be displayed; ignore all other data.
+const DELIVERY_KEYS = new Set(['unit', 'status', 'shipped_date', 'delivered_date', 'warranty_until']);
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isIsoDate = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+function deliveryRecord(data, id, unit) {
+  if (!CERT_ID_RE.test(id) || !isObject(data) || !Object.hasOwn(data, id)) return null;
+  const record = data[id];
+  if (!isObject(record) || Object.keys(record).some((key) => !DELIVERY_KEYS.has(key))) return null;
+  if (typeof record.unit !== 'string' || !/^DS-\d{4}$/.test(record.unit) || record.unit !== unit) return null;
+  if (!['shipped', 'delivered'].includes(record.status)) return null;
+  for (const key of ['shipped_date', 'delivered_date', 'warranty_until']) {
+    if (Object.hasOwn(record, key) && !isIsoDate(record[key])) return null;
+  }
+  return record;
+}
+
+async function loadDelivery(view) {
+  if (view.result.status !== 'verified') return null;
+  try {
+    const response = await fetch(`${view.base}c/status.json`, { cache: 'no-cache', mode: 'same-origin', redirect: 'error' });
+    if (!response.ok) return null;
+    return deliveryRecord(await response.json(), view.id, view.result.vc.credentialSubject.unitId);
+  } catch { return null; } // Missing, offline or malformed: silently omit the line.
+}
+
+function renderDelivery(record) {
+  const panel = $('delivery');
+  const date = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale(lang()), {
+    day: lang() === 'de' ? '2-digit' : 'numeric', month: lang() === 'de' ? '2-digit' : 'short', year: 'numeric', timeZone: 'UTC',
+  });
+  let text = '';
+  if (record?.status === 'delivered' && record.delivered_date && record.warranty_until) {
+    text = t('deliveryDelivered', { date: date(record.delivered_date), warranty: date(record.warranty_until) });
+  } else if (record?.status === 'shipped' && record.shipped_date) {
+    text = t('deliveryShipped', { date: date(record.shipped_date) });
+  }
+  $('deliveryLine').textContent = text;
+  $('deliveryCaption').textContent = text ? t('deliveryCaption') : '';
+  panel.hidden = !text;
 }
 
 function renderCertificate(vc, id) {
@@ -261,7 +309,10 @@ async function main() {
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   $('mirrorNote').hidden = location.hostname === ISSUER_HOST || local;
   render(view);
-  onLanguageChange(() => render(view));
+  let delivery = null;
+  onLanguageChange(() => { render(view); renderDelivery(delivery); });
+  // Do not wait for this optional request before showing the verification result.
+  loadDelivery(view).then((record) => { delivery = record; renderDelivery(delivery); });
   $('print').addEventListener('click', () => window.print());
   if (new URLSearchParams(location.search).get('print') === '1') setTimeout(() => window.print(), 300);
   document.documentElement.dataset.ready = 'true';
