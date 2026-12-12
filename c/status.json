@@ -1,7 +1,14 @@
 {
-  "RBM-ERM0-HBS0": {
-    "shipped_date": "2026-12-10",
+  "RBM-4QA7-R235": {
+    "shipped_date": "2026-12-12",
     "status": "shipped",
-    "unit": "DS-0006"
+    "unit": "DS-0002"
+  },
+  "RBM-ERM0-HBS0": {
+    "delivered_date": "2026-12-12",
+    "shipped_date": "2026-12-10",
+    "status": "delivered",
+    "unit": "DS-0006",
+    "warranty_until": "2028-12-12"
   }
 }
