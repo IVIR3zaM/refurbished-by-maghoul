@@ -6,7 +6,7 @@ import {
   checkCertificate, checkCredential, publicationState, locateCertificate, qrMatrix, localized, localizedList, hasLanguage,
   certificatePdfPath, ISSUER_HOST, MIRROR_URL, CERT_ID_RE,
 } from './certificate.js?v=697afffae2';
-import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=383ff509b0';
+import { initI18n, onLanguageChange, t, lang, locale } from './i18n.js?v=63c27dbc17';
 
 const $ = (slot) => document.querySelector(`[data-slot="${slot}"]`);
 const SVG = 'http://www.w3.org/2000/svg';
