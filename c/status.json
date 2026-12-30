@@ -14,8 +14,10 @@
     "warranty_until": "2028-12-12"
   },
   "RBM-K4FN-EJ6F": {
+    "delivered_date": "2026-12-21",
     "shipped_date": "2026-12-16",
-    "status": "shipped",
-    "unit": "DS-0004"
+    "status": "delivered",
+    "unit": "DS-0004",
+    "warranty_until": "2028-12-21"
   }
 }
