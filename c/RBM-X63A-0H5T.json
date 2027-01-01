@@ -1,0 +1,443 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/credentials/v2"
+  ],
+  "id": "https://refurbished.maghoul.com/c/RBM-X63A-0H5T",
+  "type": [
+    "VerifiableCredential",
+    "RefurbishmentCertificate"
+  ],
+  "name": [
+    {
+      "@value": "Certificate of Refurbishment",
+      "@language": "en"
+    },
+    {
+      "@value": "Zertifikat der Generalüberholung",
+      "@language": "de"
+    }
+  ],
+  "description": [
+    {
+      "@value": "Issued by Refurbished by Maghoul after post-refurbishment testing. Not affiliated with Sony Interactive Entertainment.",
+      "@language": "en"
+    },
+    {
+      "@value": "Ausgestellt von Refurbished by Maghoul nach der Prüfung im Anschluss an die Generalüberholung. Nicht mit Sony Interactive Entertainment verbunden.",
+      "@language": "de"
+    }
+  ],
+  "issuer": {
+    "id": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com",
+    "name": "Refurbished by Maghoul",
+    "url": "https://refurbished.maghoul.com/"
+  },
+  "validFrom": "2027-01-01T17:22:10Z",
+  "credentialSubject": {
+    "type": "RefurbishedGameController",
+    "certificateNumber": "RBM-X63A-0H5T",
+    "unitId": "DS-0010",
+    "product": {
+      "manufacturer": "Sony",
+      "name": "DualSense Wireless Controller",
+      "modelNumber": "CFI-ZCT1W",
+      "colour": "Midnight Black",
+      "boardRevision": "BDM-030",
+      "firmware": "0x0110002A, built Jul  4 2025 10:10:32"
+    },
+    "identifiers": {
+      "electronicSerial": "F33401KUV11451551",
+      "batteryBarcode": "49944727BA230106B755064",
+      "housingStatus": "original",
+      "housingSerial": "F33401KUV11451551"
+    },
+    "refurbishment": {
+      "completed": "2027-01-01",
+      "summary": [
+        {
+          "@value": "This controller was individually refurbished by hand and tested after the work was completed. The results below were recorded at its final inspection.",
+          "@language": "en"
+        },
+        {
+          "@value": "Dieser Controller wurde einzeln von Hand generalüberholt und nach Abschluss der Arbeiten geprüft. Die folgenden Ergebnisse wurden bei der Endkontrolle festgehalten.",
+          "@language": "de"
+        }
+      ],
+      "work": [
+        {
+          "@value": "Both thumbstick modules replaced with K-Silver JS13 Pro+ TMR (contactless magnetic sensors, no wearing resistive tracks)",
+          "@language": "en"
+        },
+        {
+          "@value": "Beide Stick-Module durch K-Silver JS13 Pro+ TMR ersetzt (berührungslose Magnetsensoren ohne verschleißende Widerstandsbahnen)",
+          "@language": "de"
+        },
+        {
+          "@value": "Sticks calibrated after installation",
+          "@language": "en"
+        },
+        {
+          "@value": "Sticks nach dem Einbau kalibriert",
+          "@language": "de"
+        },
+        {
+          "@value": "Fully cleaned inside: mainboard, contacts and housing interior",
+          "@language": "en"
+        },
+        {
+          "@value": "Innen vollständig gereinigt: Platine, Kontakte und Gehäuseinneres",
+          "@language": "de"
+        },
+        {
+          "@value": "Buttons, triggers and their contacts cleaned",
+          "@language": "en"
+        },
+        {
+          "@value": "Tasten, Trigger und deren Kontakte gereinigt",
+          "@language": "de"
+        },
+        {
+          "@value": "Housing cleaned and cosmetically refreshed",
+          "@language": "en"
+        },
+        {
+          "@value": "Gehäuse gereinigt und optisch aufgefrischt",
+          "@language": "de"
+        }
+      ],
+      "grade": [
+        {
+          "@value": "Good",
+          "@language": "en"
+        },
+        {
+          "@value": "Gut",
+          "@language": "de"
+        }
+      ],
+      "battery": [
+        {
+          "@value": "Battery capacity measured at 1,611 mAh in a full discharge test (103.3% of the 1,560 mAh rating).",
+          "@language": "en"
+        },
+        {
+          "@value": "Akkukapazität in einem vollständigen Entladetest mit 1.611 mAh gemessen (103,3 % der Nennkapazität von 1.560 mAh).",
+          "@language": "de"
+        }
+      ]
+    },
+    "diagnostics": {
+      "mode": "hardware",
+      "tool": {
+        "name": "DualShock Tools (Refurbished by Maghoul fork)",
+        "version": "2.35-refurbished"
+      },
+      "performed": "2027-01-01T17:22:09.956Z",
+      "summary": {
+        "passed": 10,
+        "failed": 0,
+        "notTested": 0
+      },
+      "results": [
+        {
+          "id": "usb",
+          "name": [
+            {
+              "@value": "USB connector",
+              "@language": "en"
+            },
+            {
+              "@value": "USB-Anschluss",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "buttons",
+          "name": [
+            {
+              "@value": "Buttons and triggers",
+              "@language": "en"
+            },
+            {
+              "@value": "Tasten und Trigger",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "trackpad",
+          "name": [
+            {
+              "@value": "Touchpad",
+              "@language": "en"
+            },
+            {
+              "@value": "Touchpad",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "imu",
+          "name": [
+            {
+              "@value": "Motion sensors",
+              "@language": "en"
+            },
+            {
+              "@value": "Bewegungssensoren",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "adaptive",
+          "name": [
+            {
+              "@value": "Adaptive triggers",
+              "@language": "en"
+            },
+            {
+              "@value": "Adaptive Trigger",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "haptic",
+          "name": [
+            {
+              "@value": "Haptic feedback",
+              "@language": "en"
+            },
+            {
+              "@value": "Haptisches Feedback",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "lights",
+          "name": [
+            {
+              "@value": "Lights",
+              "@language": "en"
+            },
+            {
+              "@value": "Beleuchtung",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "speaker",
+          "name": [
+            {
+              "@value": "Speaker",
+              "@language": "en"
+            },
+            {
+              "@value": "Lautsprecher",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "headphone",
+          "name": [
+            {
+              "@value": "Headphone jack",
+              "@language": "en"
+            },
+            {
+              "@value": "Kopfhöreranschluss",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        },
+        {
+          "id": "microphone",
+          "name": [
+            {
+              "@value": "Microphone",
+              "@language": "en"
+            },
+            {
+              "@value": "Mikrofon",
+              "@language": "de"
+            }
+          ],
+          "result": "pass",
+          "source": "hardware-operator"
+        }
+      ],
+      "measurements": [
+        {
+          "id": "left-circularity",
+          "name": [
+            {
+              "@value": "Left stick circularity error",
+              "@language": "en"
+            },
+            {
+              "@value": "Rundlauffehler linker Stick",
+              "@language": "de"
+            }
+          ],
+          "value": 5.8,
+          "unit": "%",
+          "source": "hardware"
+        },
+        {
+          "id": "left-centre",
+          "name": [
+            {
+              "@value": "Left stick centre offset at rest",
+              "@language": "en"
+            },
+            {
+              "@value": "Mittelpunktabweichung linker Stick in Ruhe",
+              "@language": "de"
+            }
+          ],
+          "value": 0,
+          "unit": "%",
+          "source": "hardware"
+        },
+        {
+          "id": "right-circularity",
+          "name": [
+            {
+              "@value": "Right stick circularity error",
+              "@language": "en"
+            },
+            {
+              "@value": "Rundlauffehler rechter Stick",
+              "@language": "de"
+            }
+          ],
+          "value": 5.8,
+          "unit": "%",
+          "source": "hardware"
+        },
+        {
+          "id": "right-centre",
+          "name": [
+            {
+              "@value": "Right stick centre offset at rest",
+              "@language": "en"
+            },
+            {
+              "@value": "Mittelpunktabweichung rechter Stick in Ruhe",
+              "@language": "de"
+            }
+          ],
+          "value": 0,
+          "unit": "%",
+          "source": "hardware"
+        }
+      ]
+    },
+    "manualChecks": [
+      {
+        "id": "bluetooth",
+        "name": [
+          {
+            "@value": "Bluetooth pairing and wireless play",
+            "@language": "en"
+          },
+          {
+            "@value": "Bluetooth-Kopplung und kabelloses Spielen",
+            "@language": "de"
+          }
+        ],
+        "result": "pass",
+        "source": "operator"
+      },
+      {
+        "id": "charging",
+        "name": [
+          {
+            "@value": "Charges to full",
+            "@language": "en"
+          },
+          {
+            "@value": "Lädt vollständig",
+            "@language": "de"
+          }
+        ],
+        "result": "pass",
+        "source": "operator"
+      },
+      {
+        "id": "gameplay",
+        "name": [
+          {
+            "@value": "Gameplay check",
+            "@language": "en"
+          },
+          {
+            "@value": "Spieltest",
+            "@language": "de"
+          }
+        ],
+        "result": "pass",
+        "source": "operator"
+      },
+      {
+        "id": "housing",
+        "name": [
+          {
+            "@value": "Housing, screws and cleaning",
+            "@language": "en"
+          },
+          {
+            "@value": "Gehäuse, Schrauben und Reinigung",
+            "@language": "de"
+          }
+        ],
+        "result": "pass",
+        "source": "operator"
+      }
+    ],
+    "provenance": {
+      "electronicSerial": "hardware",
+      "boardRevision": "hardware",
+      "colour": "hardware",
+      "firmware": "hardware",
+      "housingSerial": "inventory",
+      "refurbishment": "inventory",
+      "battery": "inventory"
+    }
+  },
+  "proof": {
+    "type": "DataIntegrityProof",
+    "cryptosuite": "mldsa44-jcs-2024",
+    "verificationMethod": "did:webvh:QmZnFWPZyLFgZeDE7s2txKNKrPMFpTyXvgbxRRqQtZokFu:refurbished.maghoul.com#cert-1",
+    "created": "2027-01-01T17:22:10Z",
+    "proofPurpose": "assertionMethod",
+    "@context": [
+      "https://www.w3.org/ns/credentials/v2"
+    ],
+    "proofValue": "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"
+  }
+}
